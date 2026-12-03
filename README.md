@@ -2,7 +2,7 @@
 
 A template for building apps like Lego, in code that is meant to last.
 
-Built with Kiro for the Kiroween 2026 hackathon (Skeleton Crew category). It is the foundation for two applications, Zidolia and MiniCargo, which are developed in their own repositories and will appear in `apps/` here. **Neither app is in this repository yet.**
+Built with Kiro for the Kiroween 2026 hackathon (Skeleton Crew category). It is the foundation for two applications. The first is the NAFDAC/FDA products API (it replaces Zidolia for the competition). The second is not chosen yet (MiniCargo was dropped). Each is developed in its own repository and will appear in `apps/` here. **Neither app is in this repository yet.** Zidolia stays planned for later, as an app that consumes the products API.
 
 ## The three promises
 

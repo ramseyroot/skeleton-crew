@@ -308,7 +308,7 @@ ${bar("Guardrail tests", n.scriptTestLines, maxLines, "#7dd3fc")}
 <tr><td>Real adapters: PocketBase, Supabase, Workers KV, R2, hosted error and metrics services</td><td><span class="tag plan">planned</span></td></tr>
 <tr><td>Feature layout: one folder per feature, disable, enable and prune, rules R42 to R45</td><td><span class="tag done">built</span></td></tr>
 <tr><td>Auth, API keys, plans, metering, rate limits, payments: three ports and four features, all switchable</td><td><span class="tag done">built</span> (Paystack adapter not run against a live account)</td></tr>
-<tr><td>Zidolia and MiniCargo apps</td><td><span class="tag plan">not started</span></td></tr>
+<tr><td>Two apps: products API (started), second app (not chosen)</td><td><span class="tag plan">not started</span></td></tr>
 <tr><td>Clicking Save in a real browser</td><td><span class="tag todo">not verified</span> (the action is tested in Node)</td></tr>
 </tbody></table></section>
 

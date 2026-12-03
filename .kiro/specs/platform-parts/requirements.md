@@ -1,13 +1,13 @@
 ---
 created: 2026-11-23
-updated: 2026-11-24
+updated: 2026-12-03
 ---
 
 # Requirements Document: Platform Parts
 
 ## Introduction
 
-Zidolia and MiniCargo are paid or freemium products. The builder confirmed on 2026-11-23 that **both apps share every platform part**, so all of them belong in the template: people can sign up and log in, customers get API keys, plans decide what a customer may do, requests are limited and counted, and money is taken through a payments provider.
+The two apps (originally Zidolia and MiniCargo; since 2026-12-03 the products API and a second app not yet chosen) are paid or freemium products. The builder confirmed on 2026-11-23 that **both apps share every platform part**, so all of them belong in the template: people can sign up and log in, customers get API keys, plans decide what a customer may do, requests are limited and counted, and money is taken through a payments provider.
 
 This spec adds those parts to the template as **features and ports** in the feature layout, so an app that does not need one can disable and prune it. It covers checklist items 6, 7, 10 to 13, 15 and 17 of `docs/app-parts-checklist.md`, plus the minimum website pages to use them.
 

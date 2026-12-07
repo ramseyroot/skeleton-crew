@@ -14,3 +14,5 @@ Append-only. Format and resume procedure: `docs/change-process.md`, section 7.
 | 2026-12-07 20:30 | 1 | done | this | src/features/ai-chat/domain.ts, settings.ts, tools.ts, pure.ts, testing.ts, pure.test.ts, domain.test.ts | Task 2: pure.chat.plan |
 | 2026-12-07 20:40 | 2 | started | | | Shared step pure.chat.plan |
 | 2026-12-07 20:55 | 2 | done | this | steps/pure/chat.plan.ts, chat.plan.test.ts. Also testing.ts gained test builders (testSettings, userMsg, assistantMsg, toolMsg, messageRow, summaryRow) | Task 3: pure.chat.finalInput |
+| 2026-12-07 21:00 | 3 | started | | | Shared step pure.chat.finalInput |
+| 2026-12-07 21:10 | 3 | done | this | steps/pure/chat.finalInput.ts, chat.finalInput.test.ts | Task 4: api.chat.summarize |

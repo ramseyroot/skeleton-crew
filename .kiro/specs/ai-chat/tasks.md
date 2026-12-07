@@ -15,7 +15,7 @@ All tasks run one at a time, in order, by the main agent. Every file is new exce
   - Mode: sequential
   - Writes: src/features/ai-chat/steps/pure/chat.plan.ts, src/features/ai-chat/steps/pure/chat.plan.test.ts
   - Notes: the `window` cut and its tool-pair rule, the `summary` input, the trigger and `KEEP_RECENT`, and `due`. Test: `node --test src/features/ai-chat/steps/pure/chat.plan.test.ts`. Requirements 11.1, 11.6 to 11.8, 4.4.
-- [ ] 3. Add the shared step pure.chat.finalInput
+- [x] 3. Add the shared step pure.chat.finalInput
   - Mode: sequential
   - Writes: src/features/ai-chat/steps/pure/chat.finalInput.ts, src/features/ai-chat/steps/pure/chat.finalInput.test.ts
   - Notes: apply the input limit, the fallback to `window` after a failed summary, drop the oldest messages, refuse a last message that is too long. Test: `node --test src/features/ai-chat/steps/pure/chat.finalInput.test.ts`. Requirements 11.2 to 11.5, 11.11.

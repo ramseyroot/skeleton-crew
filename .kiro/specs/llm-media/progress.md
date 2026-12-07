@@ -22,3 +22,5 @@ Append-only. Format and resume procedure: `docs/change-process.md`, section 7.
 | 2026-12-07 17:15 | 5 | done | this | src/adapters/llm/anthropic/map.ts, index.ts, anthropic.test.ts, anthropic.media.test.ts (no new fixtures: the saved responses are reused) | Task 6: openai adapter |
 | 2026-12-07 17:16 | 6 | started | | | Update the openai adapter and add image output |
 | 2026-12-07 17:45 | 6 | done | this | src/adapters/llm/openai/map.ts, index.ts, openai.test.ts, openai.media.test.ts, fixtures/image.json, fixtures/image-url-only.json. Also a small touch-up of shared.ts and shared.test.ts: fromBase64 for images a provider returns | Task 7: gemini adapter, then tsc |
+| 2026-12-07 17:46 | 7 | started | | | Update the gemini adapter and add image output |
+| 2026-12-07 18:20 | 7 | done | this | src/adapters/llm/gemini/map.ts, index.ts, gemini.test.ts, gemini.media.test.ts, fixtures/image.json, fixtures/image-bad-type.json. Also a one-line touch-up of shared.ts (ensureCallIds takes calls with a name). tsc is green except src/lib/tool-call.test.ts, which is task 8 | Task 8: tool test update and the tool loop |

@@ -59,7 +59,7 @@ test("gemini: complete sends the key in a header, never the URL, and reads text 
 test("gemini: tool calls come back as data, an unoffered call is dropped and counted, a tool with no fields sends no parameters", async () => {
   const { llm, calls } = make([{ status: 200, body: fixture("tool-calls.json") }]);
   const r = await llm.complete({ ...base, prompt: "find rice", tools: [lookUp, noArgs] });
-  assert.deepEqual(r.ok && r.value.toolCalls, [{ name: "look_up", input: { q: "rice" } }]);
+  assert.deepEqual(r.ok && r.value.toolCalls, [{ id: "call_1", name: "look_up", input: { q: "rice" } }]);
   assert.equal(r.ok && r.value.usage.droppedToolCalls, 1);
   const declared = (calls[0]?.body.tools as Array<{ functionDeclarations: Array<{ name: string; parameters?: { type: string } }> }>)[0]?.functionDeclarations;
   assert.deepEqual([declared?.[0]?.name, declared?.[0]?.parameters?.type, declared?.[1]?.name, declared?.[1]?.parameters], ["look_up", "object", "refresh", undefined]);

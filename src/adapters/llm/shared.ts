@@ -184,7 +184,7 @@ export function fromBase64(text: string): Uint8Array | null {
 }
 
 /** Gives `call_<n>` to a call with no id (Gemini sends none), and keeps every id in the reply unique. */
-export function ensureCallIds<T extends { id?: string }>(calls: readonly T[]): (T & { id: string })[] {
+export function ensureCallIds<T extends { name: string; id?: string }>(calls: readonly T[]): (T & { id: string })[] {
   const seen = new Set<string>();
   return calls.map((c, i) => {
     let id = c.id && !seen.has(c.id) ? c.id : `call_${i + 1}`;

@@ -31,7 +31,7 @@ All tasks run one at a time, in order, by the main agent. Each task runs only it
   - Mode: sequential
   - Writes: src/adapters/llm/openai/map.ts, src/adapters/llm/openai/index.ts, src/adapters/llm/openai/openai.test.ts, src/adapters/llm/openai/openai.media.test.ts, src/adapters/llm/openai/fixtures/**
   - Notes: `image_url` and `file` parts, `tool` messages, `/v1/images/generations` with `imageModel`. Same body check for a `prompt` call. Test: `node --test src/adapters/llm/openai/openai.test.ts src/adapters/llm/openai/openai.media.test.ts`. Requirements 3, 4.2, 4.5, 9.3, 10.
-- [ ] 7. Update the gemini adapter and add image output
+- [x] 7. Update the gemini adapter and add image output
   - Mode: sequential
   - Writes: src/adapters/llm/gemini/map.ts, src/adapters/llm/gemini/index.ts, src/adapters/llm/gemini/gemini.test.ts, src/adapters/llm/gemini/gemini.media.test.ts, src/adapters/llm/gemini/fixtures/**
   - Notes: `inlineData`, `functionResponse` matched by name, ids made by `ensureCallIds`, image output with one image per call. Same body check for a `prompt` call. Test: `node --test src/adapters/llm/gemini/gemini.test.ts src/adapters/llm/gemini/gemini.media.test.ts`. Then run `tsc --noEmit`. It must be green apart from the files of tasks 8 to 10. Requirements 3, 4.3, 4.5, 9.3, 10.

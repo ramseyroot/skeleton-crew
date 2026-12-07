@@ -42,3 +42,5 @@ Append-only. Format and resume procedure: `docs/change-process.md`, section 7.
 | 2026-12-07 17:45 | 15 | done | this | docs/generated/catalog.md, docs/generated/catalog.json, src/features/ai-chat/loop.test.ts. Also the times of the earlier rows in this file were corrected to the real commit times | Task 16: docs |
 | 2026-12-07 17:46 | 16 | started | | | Docs |
 | 2026-12-07 17:50 | 16 | done | this | docs/ai-chat.md (new), docs/provider-ports.md (one line), README.md (one line) | Task 17: full check |
+| 2026-12-07 17:52 | 17 | started | | | Full check |
+| 2026-12-07 18:10 | 17 | done | this | progress.md. tsc green. App tests 1249 pass, 17 skipped, 0 fail. Conformance tests 172 pass. pnpm feature enable then disable on a scratch copy: tsc green while on, and the tree is back as it was. Conformance: all rules pass except R38 (7 errors): the rule expects a step shared by two strips in src/shared/steps/, but these steps are shared inside one feature and live in its own steps folder. R38 is a protected rule file. Needs the user | User review, then the R38 decision, then set the plan done |

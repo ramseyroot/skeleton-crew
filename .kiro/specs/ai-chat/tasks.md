@@ -71,7 +71,7 @@ All tasks run one at a time, in order, by the main agent. Every file is new exce
   - Mode: sequential
   - Writes: docs/ai-chat.md, docs/provider-ports.md, README.md
   - Notes: how to turn it on, the `chat` ability, the memory choices, the input limit, the settings, the routes, the tools file, the loop, who can read chats, what is not included, and a note that an `enable` followed by `disable` leaves the files as they were. Run the conformance rules after, including R41 (dates). Requirements 1.6, 8.4, 10.4.
-- [ ] 17. Run the full check and finish
+- [x] 17. Run the full check and finish
   - Mode: sequential
   - Writes: .kiro/specs/ai-chat/progress.md
   - Notes: conformance rules, `tsc --noEmit`, all tests and the conformance tests, in parts and in the background if memory is tight. Also run `pnpm feature enable ai-chat --yes` then `disable` on a clean copy of the tree, or in a temporary commit that is reverted, to check it works. Fix any failure. Set the change plan to `done` in its own commit after the user reviews. Requirement 10.5.

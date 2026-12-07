@@ -6,6 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createMemoryAuth } from "../adapters/auth/memory/index.ts";
 import { createMemoryLimiter } from "../adapters/limiter/memory/index.ts";
+import { createCannedLlm } from "../adapters/llm/canned/index.ts";
 import { createFakePayments } from "../adapters/payments/fake/index.ts";
 import { createMemoryCache } from "../adapters/cache/memory/index.ts";
 import { createNullCache } from "../adapters/cache/null/index.ts";
@@ -67,6 +68,7 @@ export async function makeTestPorts(
     auth: createMemoryAuth({ clock, ids: createSequenceIds("acct") }),
     payments,
     limiter: createMemoryLimiter({ clock }),
+    llm: createCannedLlm([{ match: /[\s\S]*/, text: "This is a canned reply." }]),
   };
   for (const feature of features) {
     const seeded = await feature.seed?.(ports);

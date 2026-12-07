@@ -4,6 +4,7 @@ import { z } from "zod";
 import { createFixedClock } from "../../src/adapters/clock/fixed/index.ts";
 import { createMemoryAuth } from "../../src/adapters/auth/memory/index.ts";
 import { createMemoryLimiter } from "../../src/adapters/limiter/memory/index.ts";
+import { createCannedLlm } from "../../src/adapters/llm/canned/index.ts";
 import { createFakePayments } from "../../src/adapters/payments/fake/index.ts";
 import { createMemoryCache } from "../../src/adapters/cache/memory/index.ts";
 import { createMemoryDatabase } from "../../src/adapters/database/memory/index.ts";
@@ -35,6 +36,7 @@ async function makePorts(env = "local") {
     auth: createMemoryAuth({ clock, ids: createSequenceIds("acct") }),
     payments: createFakePayments({ clock, ids: createSequenceIds("pay") }),
     limiter: createMemoryLimiter({ clock }),
+    llm: createCannedLlm([]),
     database,
     cache: createMemoryCache({ app: "t", env, schemaVersion: 1, clock, logger }),
     storage: createMemoryStorage(),

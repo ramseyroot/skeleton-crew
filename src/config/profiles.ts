@@ -30,6 +30,7 @@ export const profileSchema = z
         auth: z.enum(["local", "memory"]),
         payments: z.enum(["fake", "paystack", "none"]),
         limiter: z.enum(["memory", "database"]),
+        llm: z.enum(["canned", "anthropic", "openai", "gemini"]),
       })
       .strict(),
     /** Hosts this profile may reach. Every adapter declares the hosts it reaches, and each must be in this list. */
@@ -77,6 +78,10 @@ export const profileSchema = z
     } else if (profile.adapters.payments === "paystack") {
       ctx.addIssue({ code: "custom", path: ["adapters", "payments"], message: `${profile.env} must not use paystack: use fake` });
     }
+    // Only prod may call a real model provider. Outside prod the answers are canned, so no test or local run spends money.
+    if (profile.env !== "prod" && profile.adapters.llm !== "canned") {
+      ctx.addIssue({ code: "custom", path: ["adapters", "llm"], message: `${profile.env} must not use ${profile.adapters.llm}: use canned` });
+    }
     if (profile.env === "prod") {
       for (const port of ["database", "storage"] as const) {
         if (profile.adapters[port] === "memory") {
@@ -92,21 +97,21 @@ export type ProfileName = (typeof ENVS)[number];
 export const profiles = {
   local: {
     env: "local",
-    adapters: { logger: "console", clock: "system", ids: "uuid", database: "sqlite", cache: "memory", storage: "fs", reporter: "none", metrics: "none", auth: "local", payments: "fake", limiter: "memory" },
+    adapters: { logger: "console", clock: "system", ids: "uuid", database: "sqlite", cache: "memory", storage: "fs", reporter: "none", metrics: "none", auth: "local", payments: "fake", limiter: "memory", llm: "canned" },
     allowedHosts: ["localhost", "127.0.0.1"],
     paths: { database: ".data/local/app.db", storage: ".data/local/files" },
     logFormat: "pretty",
   },
   dev: {
     env: "dev",
-    adapters: { logger: "console", clock: "system", ids: "uuid", database: "sqlite", cache: "memory", storage: "fs", reporter: "none", metrics: "none", auth: "local", payments: "fake", limiter: "memory" },
+    adapters: { logger: "console", clock: "system", ids: "uuid", database: "sqlite", cache: "memory", storage: "fs", reporter: "none", metrics: "none", auth: "local", payments: "fake", limiter: "memory", llm: "canned" },
     allowedHosts: [],
     paths: {},
     logFormat: "json",
   },
   prod: {
     env: "prod",
-    adapters: { logger: "console", clock: "system", ids: "uuid", database: "sqlite", cache: "null", storage: "fs", reporter: "log", metrics: "log", auth: "local", payments: "paystack", limiter: "database" },
+    adapters: { logger: "console", clock: "system", ids: "uuid", database: "sqlite", cache: "null", storage: "fs", reporter: "log", metrics: "log", auth: "local", payments: "paystack", limiter: "database", llm: "canned" },
     allowedHosts: ["api.paystack.co"],
     paths: {},
     logFormat: "json",

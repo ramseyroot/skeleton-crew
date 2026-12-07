@@ -31,7 +31,7 @@ All tasks run one at a time, in order, by the main agent. Each task runs only it
   - Mode: sequential
   - Writes: src/lib/tool-call.ts, src/lib/tool-call.test.ts
   - Notes: the five checks in order, then `run`. Imports no step and no adapter. Test: `node --test src/lib/tool-call.test.ts`. Requirement 4.
-- [ ] 7. Wire the port into the config
+- [x] 7. Wire the port into the config
   - Mode: sequential
   - Writes: src/lib/step.ts, src/config/registry.ts, src/config/profiles.ts, src/config/compose.ts, src/config/profiles.test.ts, src/config/compose.test.ts, src/test-utils/ports.ts
   - Notes: `Ports` and `PortName` get `llm`; four registry entries with hosts; `llmModel` and `llmKey`; the `llm` slot; the missing-setting check. If `src/app/runtime.ts` needs a change, stop, add it to the change plan with the user's review, then edit it. After the task run `node --test src/config/profiles.test.ts src/config/compose.test.ts` and `tsc --noEmit`. Requirements 5.4, 5.5, 5.8.

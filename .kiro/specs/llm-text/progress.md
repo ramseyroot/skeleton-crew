@@ -22,3 +22,5 @@ Append-only. Format and resume procedure: `docs/change-process.md`, section 7.
 | 2026-12-07 16:20 | 5 | done | this | src/adapters/llm/gemini/** | Task 6: runToolCall |
 | 2026-12-07 16:21 | 6 | started | | | Write runToolCall and its test |
 | 2026-12-07 16:30 | 6 | done | this | src/lib/tool-call.ts, src/lib/tool-call.test.ts | Task 7: wiring |
+| 2026-12-07 16:31 | 7 | started | | | Wire llm into step.ts, registry, profiles, compose, test-utils |
+| 2026-12-07 17:05 | 7 | done | this | src/lib/step.ts, src/config/registry.ts, profiles.ts, compose.ts, profiles.test.ts, compose.test.ts, src/test-utils/ports.ts. Also tests/lib/step.test.ts and tests/lib/strip.test.ts (one line each: they build Ports by hand and now need llm). Not in the change plan, for the user to review. runtime.ts needed no change | Task 8: contract suite. R20 needs each adapter test to import ../contract.test.ts, so task 8 also adds one import and one call to each of the four adapter test files |

@@ -25,6 +25,7 @@ import type { RateLimiter } from "../ports/limiter.ts";
 import type { Logger } from "../ports/logger.ts";
 import type { Metrics } from "../ports/metrics.ts";
 import type { ErrorReporter } from "../ports/reporter.ts";
+import type { Llm } from "../ports/llm.ts";
 import type { Payments } from "../ports/payments.ts";
 import type { ObjectStorage } from "../ports/storage.ts";
 import { isPortError } from "./port-error.ts";
@@ -32,7 +33,7 @@ import { err, fromThrown, makeError, ok } from "./result.ts";
 import type { ErrorKind, Result, StepError } from "./result.ts";
 
 export type StepClass = "pure" | "api" | "db" | "cache" | "storage" | "ui" | "scrape";
-export type PortName = "database" | "cache" | "storage" | "clock" | "ids" | "auth" | "payments";
+export type PortName = "database" | "cache" | "storage" | "clock" | "ids" | "auth" | "payments" | "llm";
 
 export type Permissions = {
   reads: readonly string[];
@@ -57,6 +58,8 @@ export type Ports = {
   auth: Auth;
   /** The payment provider. Steps name it in `uses`. */
   payments: Payments;
+  /** The language model provider. Steps name it in `uses`. */
+  llm: Llm;
   /** Used by the API pipeline only. Steps never receive it. */
   limiter: RateLimiter;
 };
@@ -102,7 +105,8 @@ export type StepCtx<U extends readonly PortName[], P extends Permissions> = {
   ("clock" extends U[number] ? { clock: Clock } : Empty) &
   ("ids" extends U[number] ? { ids: IdGenerator } : Empty) &
   ("auth" extends U[number] ? { auth: Auth } : Empty) &
-  ("payments" extends U[number] ? { payments: Payments } : Empty);
+  ("payments" extends U[number] ? { payments: Payments } : Empty) &
+  ("llm" extends U[number] ? { llm: Llm } : Empty);
 
 // ---------------------------------------------------------------------------
 // Manifest and step object
@@ -392,5 +396,6 @@ function buildContext(
   if (uses.has("ids")) ctx.ids = ports.ids;
   if (uses.has("auth")) ctx.auth = ports.auth;
   if (uses.has("payments")) ctx.payments = ports.payments;
+  if (uses.has("llm")) ctx.llm = ports.llm;
   return ctx;
 }

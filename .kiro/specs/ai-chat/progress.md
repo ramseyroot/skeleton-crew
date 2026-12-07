@@ -34,3 +34,5 @@ Append-only. Format and resume procedure: `docs/change-process.md`, section 7.
 | 2026-12-07 23:50 | 11 | done | this | steps/db/chat.history.ts, strips/chat.history.strip.ts and their tests. Also testing.ts gained seedConversation. The cursor is the position of the last item (a summary sits just after the last message it covers) | Task 12: strip chat.delete |
 | 2026-12-07 23:55 | 12 | started | | | Strip chat.delete |
 | 2026-12-08 00:10 | 12 | done | this | steps/db/chat.delete.ts, strips/chat.delete.strip.ts and their tests | Task 13: strip chat.send |
+| 2026-12-08 00:15 | 13 | started | | | Strip chat.send |
+| 2026-12-08 01:10 | 13 | done | this | steps/pure/chat.parseSend.ts, steps/db/chat.openSend.ts, strips/chat.send.strip.ts and their tests. Also a new file src/features/ai-chat/open.ts (the owner check, caps and row store that openSend and openSubmit share), and resolveSettings and resolveLimit added to pure.ts | Task 14: strip chat.submitResults, endpoints, feature module |

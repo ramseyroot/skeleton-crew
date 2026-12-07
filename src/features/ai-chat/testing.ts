@@ -9,9 +9,8 @@ import type { DatabaseKind } from "../../test-utils/ports.ts";
 import type { ChatMessage as Message } from "./domain.ts";
 import type { Ports } from "../../lib/step.ts";
 import { collections } from "./domain.ts";
-import { dayKeyOf, slotOf, summarySlotOf } from "./pure.ts";
+import { dayKeyOf, resolveSettings, slotOf, summarySlotOf } from "./pure.ts";
 import type { ChatSettings, StoredRow } from "./domain.ts";
-import { DAILY_CAP, INPUT_LIMIT_TOKENS, KEEP_RECENT, MAX_ROWS, MEMORY, SUMMARY_TRIGGER, WINDOW_SIZE } from "./settings.ts";
 
 export { DATABASE_KINDS } from "../../test-utils/ports.ts";
 export type { DatabaseKind };
@@ -32,16 +31,7 @@ export async function makeTestPorts(options: { database?: DatabaseKind; llm?: Ll
 
 /** The settings of `settings.ts` as one object, with any change a test needs. */
 export function testSettings(change: Partial<ChatSettings> = {}): ChatSettings {
-  return {
-    memory: MEMORY,
-    windowSize: WINDOW_SIZE,
-    inputLimit: INPUT_LIMIT_TOKENS,
-    summaryTrigger: SUMMARY_TRIGGER,
-    keepRecent: KEEP_RECENT,
-    dailyCap: DAILY_CAP,
-    maxRows: MAX_ROWS,
-    ...change,
-  };
+  return resolveSettings(change);
 }
 
 export const userMsg = (text: string): Message => ({ role: "user", parts: [{ kind: "text", text }] });

@@ -55,7 +55,7 @@ All tasks run one at a time, in order, by the main agent. Every file is new exce
   - Mode: sequential
   - Writes: src/features/ai-chat/steps/db/chat.delete.ts, src/features/ai-chat/steps/db/chat.delete.test.ts, src/features/ai-chat/strips/chat.delete.strip.ts, src/features/ai-chat/strips/chat.delete.strip.test.ts
   - Notes: one atomic batch for every row and the conversation, a failed write removes nothing. Test on `memory` and `sqlite`. Requirement 7.
-- [ ] 13. Add the strip chat.send
+- [x] 13. Add the strip chat.send
   - Mode: sequential
   - Writes: src/features/ai-chat/steps/pure/chat.parseSend.ts, src/features/ai-chat/steps/pure/chat.parseSend.test.ts, src/features/ai-chat/steps/db/chat.openSend.ts, src/features/ai-chat/steps/db/chat.openSend.test.ts, src/features/ai-chat/strips/chat.send.strip.ts, src/features/ai-chat/strips/chat.send.strip.test.ts
   - Notes: the eight-step chain with the shared steps. Test: ownership, the day cap, the row cap, a race on the order number, a failed model call that keeps the user row, a summary made, a summary failing, the input limit, and no text in any log entry. Run on `memory` and `sqlite`. Requirements 4, 6, 8, 11.

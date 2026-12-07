@@ -2,8 +2,18 @@
 
 import type { ChatMessage as Message } from "./domain.ts";
 import { parseMessage, parseSummary } from "./domain.ts";
-import type { StoredRow } from "./domain.ts";
-import { SUMMARY_HEADING, SYSTEM_PROMPT } from "./settings.ts";
+import type { ChatSettings, StoredRow } from "./domain.ts";
+import {
+  DAILY_CAP,
+  INPUT_LIMIT_TOKENS,
+  KEEP_RECENT,
+  MAX_ROWS,
+  MEMORY,
+  SUMMARY_HEADING,
+  SUMMARY_TRIGGER,
+  SYSTEM_PROMPT,
+  WINDOW_SIZE,
+} from "./settings.ts";
 
 /** Characters divided by 4, rounded up (ai-chat requirement 11.2). It is a guard, not a count. */
 export function estimateTokens(text: string): number {
@@ -101,6 +111,30 @@ export function pendingCalls(entries: readonly Entry[]): { id: string; name: str
   const last = entries[entries.length - 1];
   if (last === undefined || last.message.role !== "assistant") return [];
   return last.message.toolCalls ?? [];
+}
+
+/** The constants of `settings.ts` as one object, with the changes a caller passes. */
+export function resolveSettings(change: Partial<ChatSettings> = {}): ChatSettings {
+  return {
+    memory: MEMORY,
+    windowSize: WINDOW_SIZE,
+    inputLimit: INPUT_LIMIT_TOKENS,
+    summaryTrigger: SUMMARY_TRIGGER,
+    keepRecent: KEEP_RECENT,
+    dailyCap: DAILY_CAP,
+    maxRows: MAX_ROWS,
+    ...change,
+  };
+}
+
+/**
+ * The input limit of one call: the lower of the argument and the default. A higher value is ignored. `null` when the
+ * argument is not a positive whole number (the caller returns a `validation` error).
+ */
+export function resolveLimit(argument: number | null | undefined, settings: ChatSettings): number | null {
+  if (argument === null || argument === undefined) return settings.inputLimit;
+  if (!Number.isInteger(argument) || argument < 1) return null;
+  return Math.min(argument, settings.inputLimit);
 }
 
 /** Rounds of tool results since the last user message. */

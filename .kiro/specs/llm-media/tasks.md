@@ -15,7 +15,7 @@ All tasks run one at a time, in order, by the main agent. Each task runs only it
   - Mode: sequential
   - Writes: src/adapters/llm/shared.ts, src/adapters/llm/shared.test.ts
   - Notes: `normalizeInput`, `inputError`, `checkAccepts`, `toBase64`, `mediaStats`, `ensureCallIds`, log fields for media and images, `keepOfferedCalls` keeps the id. Test: `node --test src/adapters/llm/shared.test.ts`. Requirements 2.4, 2.5, 3.2, 4.6, 6.
-- [ ] 3. Add the abilities wrapper
+- [x] 3. Add the abilities wrapper
   - Mode: sequential
   - Writes: src/adapters/llm/abilities.ts, src/adapters/llm/abilities.test.ts
   - Notes: `limitAbilities(llm, abilities)`. A missing ability gives `forbidden` before any call and never reads part data. Test: `node --test src/adapters/llm/abilities.test.ts`. Requirements 11.1, 11.3.

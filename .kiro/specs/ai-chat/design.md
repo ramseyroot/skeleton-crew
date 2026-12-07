@@ -25,8 +25,8 @@ All values were approved by the user on 2026-12-07 (`confirmed`).
 | 4 | Day cap | `dayKey` is `<accountId>:<UTC date>`. One lookup returns today's rows. Count the user, tool and summary rows | confirmed |
 | 5 | Summary rows | Never replaced. Each new summary is a new row: `kind: "summary"`, `seq` 0, content `{ text, coversSeq }`, slot `<conversationId>:s<coversSeq padded>`. The latest wins. Two summaries at once collide on the slot, and the loser falls back to `window` | confirmed |
 | 6 | Row cap | 400 rows per conversation, summaries included | confirmed |
-| 7 | `chat.send` | `pure.chat.parseSend`, `db.chat.loadSend`, `pure.chat.plan`, `api.chat.summarize`, `db.chat.saveSummary`, `pure.chat.finalInput`, `api.chat.reply`, `db.chat.saveReply` | confirmed |
-| 8 | `chat.submitResults` | The same chain with `pure.chat.parseSubmit` and `db.chat.loadResults` at the front. The other six steps are shared | confirmed |
+| 7 | `chat.send` | `pure.chat.parseSend`, `db.chat.openSend`, `pure.chat.plan`, `api.chat.summarize`, `db.chat.saveSummary`, `pure.chat.finalInput`, `api.chat.reply`, `db.chat.saveReply` | confirmed |
+| 8 | `chat.submitResults` | The same chain with `pure.chat.parseSubmit` and `db.chat.openSubmit` at the front. The other six steps are shared | confirmed |
 | 9 | Other strips | `chat.start`, `chat.list`, `chat.history`, `chat.delete`: one or two steps each | confirmed |
 | 10 | Summary failure | `api.chat.summarize` never fails the strip. It catches the error and returns the `window` input, with the error kind, and a log entry with the kind only | confirmed |
 | 11 | Who calls the model | Only `api.chat.summarize` and `api.chat.reply`. The abilities wrapper applies | confirmed |
@@ -99,9 +99,9 @@ All steps live in `steps/<class>/` and are named `<class>.chat.<verb>`.
 | `db.chat.history` | db | `conversations`, `chat_messages` | | Owner check, `findBy conversationId`, sort by `seq`, hide summaries unless asked, page by `seq` cursor |
 | `db.chat.delete` | db | `conversations`, `chat_messages` | `conversations`, `chat_messages` | Owner check, one `batch` that deletes every row and the conversation |
 | `pure.chat.parseSend` | pure | | | Text 1 to 4000 characters, `inputLimit` a positive whole number or none |
-| `db.chat.loadSend` | db | `conversations`, `chat_messages` | `chat_messages` | Owner check, row cap, day cap, create the user row, return the stored rows |
+| `db.chat.openSend` | db | `conversations`, `chat_messages` | `chat_messages` | Owner check, row cap, day cap, create the user row, return the stored rows |
 | `pure.chat.parseSubmit` | pure | | | Results shape, `inputLimit` |
-| `db.chat.loadResults` | db | `conversations`, `chat_messages` | `chat_messages` | Owner check, row cap, day cap, round count, results match the pending calls exactly, create the tool row |
+| `db.chat.openSubmit` | db | `conversations`, `chat_messages` | `chat_messages` | Owner check, row cap, day cap, round count, results match the pending calls exactly, create the tool row |
 | `pure.chat.plan` | pure | | | Pick the memory choice, build the input, say whether a summary is due |
 | `api.chat.summarize` | api | | | When due, make the summary through the port. Any failure returns the `window` input |
 | `db.chat.saveSummary` | db | | `chat_messages` | When there is a new summary, create its row. A `conflict` is not an error: the strip goes on with the `window` input |
@@ -111,7 +111,7 @@ All steps live in `steps/<class>/` and are named `<class>.chat.<verb>`.
 
 Every step checks `requireSignedIn` first. A strip input holds the `principal`, as the `api-keys` strips do. The owner check is a small function in `domain.ts`: it reads the conversation, and answers `not_found` when it is missing or when its `accountId` differs.
 
-`db.chat.loadSend` and `db.chat.loadResults` read, check and create in one step, so the retry on `conflict` reads again and computes a fresh `seq`.
+`db.chat.openSend` and `db.chat.openSubmit` read, check and create in one step, so the retry on `conflict` reads again and computes a fresh `seq`.
 
 ### Planning input (`pure.chat.plan` and `pure.chat.finalInput`)
 
@@ -192,6 +192,6 @@ No change to the `Llm` port, the Database port, or any existing feature.
 - Reading a conversation reads all its rows. The 400-row cap bounds the cost.
 - A summary row is never removed until the conversation is, so a long chat holds a few. The cap covers them.
 - The estimate of characters divided by 4 is rough. The input limit is a guard, not a promise.
-- `loadSend` and `loadResults` hold several checks in one step. They are tested one by one.
+- `openSend` and `openSubmit` hold several checks in one step. They are tested one by one.
 - The step cannot write a metric, so a failed summary is counted from its log entry.
 - A conflict on the summary slot returns the `window` input for that call, so two fast sends can both use the `window` cut once.

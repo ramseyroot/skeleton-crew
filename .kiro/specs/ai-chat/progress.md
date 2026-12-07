@@ -1,0 +1,14 @@
+---
+created: 2026-12-07
+updated: 2026-12-07
+---
+
+# Progress: ai-chat
+
+Append-only. Format and resume procedure: `docs/change-process.md`, section 7.
+
+| When (UTC) | Task | State | Commit | Files | Next |
+|---|---|---|---|---|---|
+| 2026-12-07 20:00 | plan | done | 1718e2e | change-plan.md set to active | Start task 1 |
+| 2026-12-07 20:01 | 1 | started | | | Data, settings, tools file, pure helpers |
+| 2026-12-07 20:30 | 1 | done | this | src/features/ai-chat/domain.ts, settings.ts, tools.ts, pure.ts, testing.ts, pure.test.ts, domain.test.ts | Task 2: pure.chat.plan |

@@ -7,7 +7,7 @@ updated: 2026-12-07
 
 All tasks run one at a time, in order, by the main agent. Every file is new except the ones named in the change plan, so `tsc` stays green. Each task runs only its own test files with `node --test`, one run at a time. The strip tasks run their tests on the `memory` and the `sqlite` database. The conformance rules run after tasks 14 and 15, in the background. The full check runs once, in task 17, in parts. Each task ends with one commit named `task(ai-chat/<id>): <title>` and a row in `progress.md`. All paths are under `src/features/ai-chat/` unless they start with another folder.
 
-- [ ] 1. Add data, settings, the tools file and the pure helpers
+- [x] 1. Add data, settings, the tools file and the pure helpers
   - Mode: sequential
   - Writes: src/features/ai-chat/domain.ts, src/features/ai-chat/settings.ts, src/features/ai-chat/tools.ts, src/features/ai-chat/pure.ts, src/features/ai-chat/testing.ts, src/features/ai-chat/pure.test.ts, src/features/ai-chat/domain.test.ts
   - Notes: collections, Zod schemas and view types; the owner check that answers `not_found`; `estimateTokens`, `messageText`, `dayKeyOf`, `slotOf`, `summarySlotOf`; `testing.ts` builds test ports with `canned` and a chosen database. Test: `node --test src/features/ai-chat/pure.test.ts src/features/ai-chat/domain.test.ts`. Requirements 2, 6.3.

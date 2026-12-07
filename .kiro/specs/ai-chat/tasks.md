@@ -11,7 +11,7 @@ All tasks run one at a time, in order, by the main agent. Every file is new exce
   - Mode: sequential
   - Writes: src/features/ai-chat/domain.ts, src/features/ai-chat/settings.ts, src/features/ai-chat/tools.ts, src/features/ai-chat/pure.ts, src/features/ai-chat/testing.ts, src/features/ai-chat/pure.test.ts, src/features/ai-chat/domain.test.ts
   - Notes: collections, Zod schemas and view types; the owner check that answers `not_found`; `estimateTokens`, `messageText`, `dayKeyOf`, `slotOf`, `summarySlotOf`; `testing.ts` builds test ports with `canned` and a chosen database. Test: `node --test src/features/ai-chat/pure.test.ts src/features/ai-chat/domain.test.ts`. Requirements 2, 6.3.
-- [ ] 2. Add the shared step pure.chat.plan
+- [x] 2. Add the shared step pure.chat.plan
   - Mode: sequential
   - Writes: src/features/ai-chat/steps/pure/chat.plan.ts, src/features/ai-chat/steps/pure/chat.plan.test.ts
   - Notes: the `window` cut and its tool-pair rule, the `summary` input, the trigger and `KEEP_RECENT`, and `due`. Test: `node --test src/features/ai-chat/steps/pure/chat.plan.test.ts`. Requirements 11.1, 11.6 to 11.8, 4.4.

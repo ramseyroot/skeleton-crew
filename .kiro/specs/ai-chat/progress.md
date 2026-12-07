@@ -12,3 +12,5 @@ Append-only. Format and resume procedure: `docs/change-process.md`, section 7.
 | 2026-12-07 20:00 | plan | done | 1718e2e | change-plan.md set to active | Start task 1 |
 | 2026-12-07 20:01 | 1 | started | | | Data, settings, tools file, pure helpers |
 | 2026-12-07 20:30 | 1 | done | this | src/features/ai-chat/domain.ts, settings.ts, tools.ts, pure.ts, testing.ts, pure.test.ts, domain.test.ts | Task 2: pure.chat.plan |
+| 2026-12-07 20:40 | 2 | started | | | Shared step pure.chat.plan |
+| 2026-12-07 20:55 | 2 | done | this | steps/pure/chat.plan.ts, chat.plan.test.ts. Also testing.ts gained test builders (testSettings, userMsg, assistantMsg, toolMsg, messageRow, summaryRow) | Task 3: pure.chat.finalInput |

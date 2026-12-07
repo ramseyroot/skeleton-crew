@@ -6,7 +6,10 @@ import type { Principal } from "../../lib/principal.ts";
 import type { Llm, LlmInput } from "../../ports/llm.ts";
 import { makeTestPorts as makeGenericTestPorts } from "../../test-utils/ports.ts";
 import type { DatabaseKind } from "../../test-utils/ports.ts";
+import type { Message } from "../../ports/llm.ts";
 import { collections } from "./domain.ts";
+import type { ChatSettings, StoredRow } from "./domain.ts";
+import { DAILY_CAP, INPUT_LIMIT_TOKENS, KEEP_RECENT, MAX_ROWS, MEMORY, SUMMARY_TRIGGER, WINDOW_SIZE } from "./settings.ts";
 
 export { DATABASE_KINDS } from "../../test-utils/ports.ts";
 export type { DatabaseKind };
@@ -23,6 +26,35 @@ export async function makeTestPorts(options: { database?: DatabaseKind; llm?: Ll
   if (!ada.ok || !grace.ok || !root.ok) throw new Error("test accounts could not be created");
   const as = (a: { id: string; role: "user" | "admin" }): Principal => ({ kind: "user", accountId: a.id, role: a.role });
   return { ...base, principals: { ada: as(ada.value), grace: as(grace.value), root: as(root.value) } };
+}
+
+/** The settings of `settings.ts` as one object, with any change a test needs. */
+export function testSettings(change: Partial<ChatSettings> = {}): ChatSettings {
+  return {
+    memory: MEMORY,
+    windowSize: WINDOW_SIZE,
+    inputLimit: INPUT_LIMIT_TOKENS,
+    summaryTrigger: SUMMARY_TRIGGER,
+    keepRecent: KEEP_RECENT,
+    dailyCap: DAILY_CAP,
+    maxRows: MAX_ROWS,
+    ...change,
+  };
+}
+
+export const userMsg = (text: string): Message => ({ role: "user", parts: [{ kind: "text", text }] });
+export const assistantMsg = (text: string, calls?: { id: string; name: string; input: unknown }[]): Message =>
+  calls ? { role: "assistant", parts: text === "" ? [] : [{ kind: "text", text }], toolCalls: calls } : { role: "assistant", parts: [{ kind: "text", text }] };
+export const toolMsg = (id: string, result: unknown, name = "lookup"): Message => ({ role: "tool", results: [{ callId: id, name, result }] });
+
+/** A stored row for a message, as the steps receive it. */
+export function messageRow(seq: number, message: Message): StoredRow {
+  return { id: `row-${seq}`, seq, kind: "message", role: message.role, content: JSON.stringify(message), createdAt: "2026-11-23T12:00:00.000Z" };
+}
+
+/** A stored row for a summary. */
+export function summaryRow(coversSeq: number, text: string): StoredRow {
+  return { id: `sum-${coversSeq}`, seq: 0, kind: "summary", role: "summary", content: JSON.stringify({ text, coversSeq }), createdAt: "2026-11-23T12:00:00.000Z" };
 }
 
 /** Wraps an Llm and records every `complete` input, so a test can count calls and read what was sent. */

@@ -7,7 +7,7 @@ updated: 2026-12-07
 
 All tasks run one at a time, in order, by the main agent. Each task runs only its own test file. The full check runs once, in task 10, in parts if memory is tight. Each task ends with one commit named `task(llm-text/<id>): <title>` and a row in `progress.md`.
 
-- [ ] 1. Add the port, `defineTool` and the shared code
+- [x] 1. Add the port, `defineTool` and the shared code
   - Mode: sequential
   - Writes: src/ports/llm.ts, src/ports/llm.test.ts, src/adapters/llm/shared.ts, src/adapters/llm/shared.test.ts
   - Notes: input schema, `Tool`, `ToolCall`, `Llm`, `defineTool`; `withTimeout`, `toJsonSchema` (with the Gemini dialect), `logCall`, `invalidOutput`, `keepOfferedCalls`. Test: `node --test src/ports/llm.test.ts src/adapters/llm/shared.test.ts`. Requirements 1, 2.3, 3.1, 3.5, 7.2.

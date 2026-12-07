@@ -19,7 +19,7 @@ All tasks run one at a time, in order, by the main agent. Tasks 1 to 3 run only 
   - Mode: sequential
   - Writes: scripts/conformance/rules/R46-feature-catalog-matches.ts, scripts/conformance/rules/index.ts, scripts/conformance/test/rules.test.ts, scripts/conformance/test/fixtures/R46/**
   - Notes: protected files. This task starts only after the user unlocks them. Stop and ask before starting. Test: `node --test scripts/conformance/test/rules.test.ts`. Requirements 4.1 to 4.7.
-- [ ] 4. Update the docs
+- [x] 4. Update the docs
   - Mode: sequential
   - Writes: README.md, docs/conformance-rules.md
   - Notes: README paragraph, Lego limits row, R46 entry in the format of R45. Requirements 5.1 to 5.3.

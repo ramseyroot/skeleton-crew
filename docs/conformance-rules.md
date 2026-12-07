@@ -457,3 +457,13 @@ Each rule section has this shape, and the meta tests check that every label is p
 - **Passing example:** `{ "name": "shop", "module": "shopFeature", "routes": [{ "stub": "src/app/shop/page.tsx", "content": "..." }] }` and `index.ts` exporting `shopFeature`.
 - **Fix:** correct the manifest, or export the module from `index.ts`.
 - **Limits:** the export check is a text match on `export const|let|function <module>` and `export { <module> }`.
+
+## R46 feature-catalog-matches
+
+- **Severity:** error
+- **Catches:** `features.catalog.json` that is missing or invalid while feature folders exist, a feature folder not in the catalog, a catalog `ports` value with no file in `src/ports/`, a `requires` value not in the catalog, and an installed feature that imports a port its entry does not list.
+- **Why:** `pnpm feature list` reads the catalog to show every option, installed or not. A wrong catalog makes the list lie.
+- **Failing example:** `src/features/shop/` exists and `features.catalog.json` has no `shop` entry.
+- **Passing example:** an entry `{ "name": "shop", "summary": "...", "ports": ["database"], "requires": [] }` where `shop` imports only `src/ports/database.ts`. An entry with no folder is fine: it shows as available.
+- **Fix:** add or correct the catalog entry.
+- **Limits:** the port check is a text scan of relative imports. With no catalog and no feature folders the rule reports nothing, but it still counts as applicable.

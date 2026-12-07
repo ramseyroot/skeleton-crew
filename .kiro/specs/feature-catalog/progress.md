@@ -16,3 +16,5 @@ Append-only. Format and resume procedure: `docs/change-process.md`, section 7.
 | 2026-12-07 14:50 | 2 | done | this | scripts/conformance/feature.ts, scripts/conformance/test/feature.test.ts | Task 3 needs the user unlock of the protected rule files |
 | 2026-12-07 14:06 | 3 | started | | | Write R46, register it, add fixtures and the rules test
 | 2026-12-07 14:12 | 3 | done | this | scripts/conformance/rules/R46-feature-catalog-matches.ts, scripts/conformance/rules/index.ts, scripts/conformance/test/fixtures/R46/** | Task 4: docs. meta.test fails until the R46 doc section exists |
+| 2026-12-07 14:13 | 4 | started | | | Edit README.md and docs/conformance-rules.md
+| 2026-12-07 14:16 | 4 | done | this | README.md, docs/conformance-rules.md | Task 5: full check |

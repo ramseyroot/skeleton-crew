@@ -6,7 +6,7 @@ import type { Scenario } from "../contract.test.ts";
 import { createOpenAiLlm } from "./index.ts";
 
 const fixture = (name: string): string => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), "utf8").trim();
-const FIXTURE = { text: "text.json", "tool-calls": "tool-calls.json", json: "json-reply.json", "json-wrong": "json-wrong.json" } as const;
+const FIXTURE = { text: "text.json", "tool-calls": "tool-calls.json", json: "json-reply.json", "json-wrong": "json-wrong.json", image: "image.json" } as const;
 const STATUS = { unauthorized: 401, rate_limited: 429, upstream: 503, validation: 400 } as const;
 
 type Answer = { status: number; body: string } | Error;
@@ -17,7 +17,7 @@ function make(answers: Answer[]) {
     if (a instanceof Error) throw a;
     return new Response(a.body, { status: a.status });
   }) as unknown as typeof fetch;
-  const made = createOpenAiLlm({ apiKey: "contract-test-key", model: "gpt-test-mini", fetch: doFetch });
+  const made = createOpenAiLlm({ apiKey: "contract-test-key", model: "gpt-test-mini", imageModel: "gpt-image-test", fetch: doFetch });
   if (!made.ok) throw new Error("the adapter could not be created");
   return made.value;
 }

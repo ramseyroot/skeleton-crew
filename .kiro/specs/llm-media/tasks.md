@@ -39,7 +39,7 @@ All tasks run one at a time, in order, by the main agent. Each task runs only it
   - Mode: sequential
   - Writes: src/lib/tool-call.test.ts, src/lib/tool-loop.ts, src/lib/tool-loop.test.ts
   - Notes: `runToolLoop` with the round limit and pending confirmation. Test: `node --test src/lib/tool-call.test.ts src/lib/tool-loop.test.ts`. Requirement 9.7.
-- [ ] 9. Extend the contract suite
+- [x] 9. Extend the contract suite
   - Mode: sequential
   - Writes: src/adapters/llm/contract.test.ts, src/adapters/llm/canned/canned.contract.test.ts, src/adapters/llm/anthropic/anthropic.contract.test.ts, src/adapters/llm/openai/openai.contract.test.ts, src/adapters/llm/gemini/gemini.contract.test.ts
   - Notes: new scenarios and cases for every new ability, run on all four adapters. Test: `node --test` on the five files. Requirement 7.1.

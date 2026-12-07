@@ -26,3 +26,5 @@ Append-only. Format and resume procedure: `docs/change-process.md`, section 7.
 | 2026-12-07 18:20 | 7 | done | this | src/adapters/llm/gemini/map.ts, index.ts, gemini.test.ts, gemini.media.test.ts, fixtures/image.json, fixtures/image-bad-type.json. Also a one-line touch-up of shared.ts (ensureCallIds takes calls with a name). tsc is green except src/lib/tool-call.test.ts, which is task 8 | Task 8: tool test update and the tool loop |
 | 2026-12-07 18:21 | 8 | started | | | Update the tool test and add the tool loop |
 | 2026-12-07 18:45 | 8 | done | this | src/lib/tool-call.test.ts, src/lib/tool-loop.ts, src/lib/tool-loop.test.ts. tsc is fully green | Task 9: contract suite |
+| 2026-12-07 18:46 | 9 | started | | | Extend the contract suite |
+| 2026-12-07 19:10 | 9 | done | this | src/adapters/llm/contract.test.ts and the four <adapter>.contract.test.ts files | Task 10: config wiring |

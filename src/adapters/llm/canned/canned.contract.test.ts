@@ -11,6 +11,7 @@ runLlmContract("canned", (scenario: Scenario) => {
   if (scenario.type === "fail") return createCannedLlm([{ match: any, fail: scenario.kind, retryable: RETRYABLE[scenario.kind] }]);
   if (scenario.type === "text") return createCannedLlm([{ match: any, text: "Hello from the model." }]);
   if (scenario.type === "tool-calls") return createCannedLlm([{ match: any, toolCalls: [{ name: "look_up", input: { q: "rice" } }, { name: "delete_all", input: {} }] }]);
+  if (scenario.type === "image") return createCannedLlm([]);
   if (scenario.type === "json") return createCannedLlm([{ match: any, json: { blocks: [{ kind: "text", text: "Hi" }] } }]);
   return createCannedLlm([{ match: any, json: { unexpected: true } }]);
 });

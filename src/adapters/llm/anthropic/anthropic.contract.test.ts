@@ -6,7 +6,7 @@ import type { Scenario } from "../contract.test.ts";
 import { createAnthropicLlm } from "./index.ts";
 
 const fixture = (name: string): string => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), "utf8").trim();
-const FIXTURE = { text: "text.json", "tool-calls": "tool-use.json", json: "json-reply.json", "json-wrong": "json-wrong.json" } as const;
+const FIXTURE = { text: "text.json", "tool-calls": "tool-use.json", json: "json-reply.json", "json-wrong": "json-wrong.json", image: "text.json" } as const;
 const STATUS = { unauthorized: 401, rate_limited: 429, upstream: 503, validation: 400 } as const;
 
 type Answer = { status: number; body: string } | Error;

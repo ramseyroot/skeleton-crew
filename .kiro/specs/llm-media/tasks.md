@@ -51,7 +51,7 @@ All tasks run one at a time, in order, by the main agent. Each task runs only it
   - Mode: sequential
   - Writes: docs/provider-ports.md, README.md, docs/app-parts-checklist.md, docs/app-coverage.template.md
   - Notes: run the conformance rules after, including R28 and R41 (dates). Requirements 7.3, 7.4, 11.4.
-- [ ] 12. Run the full check and finish
+- [x] 12. Run the full check and finish
   - Mode: sequential
   - Writes: .kiro/specs/llm-media/progress.md
   - Notes: conformance rules, `tsc --noEmit`, and all tests, in parts if memory is tight. Fix any failure. Set the change plan to `done` in its own commit after the user reviews. Requirement 7.5.

@@ -7,7 +7,9 @@ import type { Llm, LlmInput } from "../../ports/llm.ts";
 import { makeTestPorts as makeGenericTestPorts } from "../../test-utils/ports.ts";
 import type { DatabaseKind } from "../../test-utils/ports.ts";
 import type { ChatMessage as Message } from "./domain.ts";
+import type { Ports } from "../../lib/step.ts";
 import { collections } from "./domain.ts";
+import { dayKeyOf, slotOf, summarySlotOf } from "./pure.ts";
 import type { ChatSettings, StoredRow } from "./domain.ts";
 import { DAILY_CAP, INPUT_LIMIT_TOKENS, KEEP_RECENT, MAX_ROWS, MEMORY, SUMMARY_TRIGGER, WINDOW_SIZE } from "./settings.ts";
 
@@ -55,6 +57,29 @@ export function messageRow(seq: number, message: Message): StoredRow {
 /** A stored row for a summary. */
 export function summaryRow(coversSeq: number, text: string): StoredRow {
   return { id: `sum-${coversSeq}`, seq: 0, kind: "summary", role: "summary", content: JSON.stringify({ text, coversSeq }), createdAt: "2026-11-23T12:00:00.000Z" };
+}
+
+/** Writes a conversation and its rows straight into the database, as a test's starting point. Seq numbers start at 1. */
+export async function seedConversation(
+  ports: Ports,
+  accountId: string,
+  conversationId: string,
+  messages: Message[],
+  summaries: { coversSeq: number; text: string }[] = [],
+): Promise<void> {
+  const created = await ports.database.write("conversations").create({ id: conversationId, accountId, title: null });
+  if (!created.ok) throw new Error(`conversation not seeded: ${created.error.kind}`);
+  const dayKey = dayKeyOf(accountId, ports.clock.now());
+  const rows = [
+    ...messages.map((m, i) => ({ seq: i + 1, slot: slotOf(conversationId, i + 1), kind: "message", role: m.role, content: JSON.stringify(m) })),
+    ...summaries.map((s) => ({ seq: 0, slot: summarySlotOf(conversationId, s.coversSeq), kind: "summary", role: "summary", content: JSON.stringify(s) })),
+  ];
+  let n = 0;
+  for (const row of rows) {
+    n += 1;
+    const r = await ports.database.write("chat_messages").create({ id: `${conversationId}-row-${n}`, conversationId, accountId, dayKey, ...row });
+    if (!r.ok) throw new Error(`row not seeded: ${r.error.kind}`);
+  }
 }
 
 /** Wraps an Llm and records every `complete` input, so a test can count calls and read what was sent. */

@@ -30,3 +30,5 @@ Append-only. Format and resume procedure: `docs/change-process.md`, section 7.
 | 2026-12-07 23:05 | 9 | done | this | steps/pure/chat.parseStart.ts, steps/db/chat.start.ts, strips/chat.start.strip.ts and their tests. Also (after tsc): a text-only `ChatMessage` type in domain.ts, used instead of the port `Message` in pure.ts, testing.ts, the steps and their tests | Task 10: strip chat.list |
 | 2026-12-07 23:10 | 10 | started | | | Strip chat.list |
 | 2026-12-07 23:25 | 10 | done | this | steps/db/chat.list.ts, strips/chat.list.strip.ts and their tests. The cursor names the last conversation (update time and id), not an offset | Task 11: strip chat.history |
+| 2026-12-07 23:30 | 11 | started | | | Strip chat.history |
+| 2026-12-07 23:50 | 11 | done | this | steps/db/chat.history.ts, strips/chat.history.strip.ts and their tests. Also testing.ts gained seedConversation. The cursor is the position of the last item (a summary sits just after the last message it covers) | Task 12: strip chat.delete |

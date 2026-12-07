@@ -46,7 +46,7 @@ pnpm storybook        # component stories, http://localhost:6006
 | Folder | Contents |
 |---|---|
 | `src/lib/` | `Result`, `defineStep`, `defineStrip`, the cache envelope |
-| `src/ports/`, `src/adapters/` | Twelve ports (the original eight, plus Auth, Payments, RateLimiter and Llm) and their adapters, with contract tests |
+| `src/ports/`, `src/adapters/` | Twelve ports (the original eight, plus Auth, Payments, RateLimiter and Llm) and their adapters, with contract tests. The `Llm` port takes text, images and PDFs, chat turns and tool results, and can make images. Each app turns on only the AI abilities it needs in its profile (`llm.abilities`, text and JSON by default) |
 | `src/config/` | Profiles, the adapter registry, startup checks |
 | `src/features/` | One folder per feature: `profile` (the example), `accounts`, `api-keys`, `billing`, `usage` |
 | `src/shared/` | Steps and UI used by more than one feature |

@@ -1,6 +1,6 @@
 ---
 created: 2026-11-23
-updated: 2026-11-23
+updated: 2026-12-07
 ---
 
 # App Coverage: <app name>
@@ -16,6 +16,8 @@ Statuses (exact text):
 - `deferred`: later. Reference must give the trigger (for example, "when we have paying users").
 
 An empty status counts as a gap. Run `node scripts/check-coverage.mjs <this-file>` to check.
+
+Item 55 (AI): when it is `planned`, the reference or the spec it points to must say which AI abilities the app turns on: `text`, `json`, `tools`, `chat`, `mediaIn`, `mediaOut` (details in item 55 of the checklist).
 
 | # | Item | Status | Reference or reason |
 |---|------|--------|---------------------|

@@ -1,0 +1,1 @@
+{"candidates":[{"content":{"role":"model","parts":[{"inlineData":{"mimeType":"image/bmp","data":"AQID"}}]},"finishReason":"STOP","index":0}],"usageMetadata":{"promptTokenCount":8,"candidatesTokenCount":10,"totalTokenCount":18},"modelVersion":"gemini-test-image"}

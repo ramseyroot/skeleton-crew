@@ -14,6 +14,9 @@ import { z } from "zod";
 
 const ENVS = ["local", "dev", "prod"] as const;
 
+/** The AI abilities (src/ports/llm.ts). Written out here because this file imports only zod. A test checks they match. */
+export const LLM_ABILITIES = ["text", "json", "tools", "chat", "mediaIn", "mediaOut"] as const;
+
 export const profileSchema = z
   .object({
     env: z.enum(ENVS),
@@ -43,6 +46,11 @@ export const profileSchema = z
       })
       .strict(),
     logFormat: z.enum(["json", "pretty"]),
+    /**
+     * The AI abilities this app uses. `text` and `json` are on by default. `tools`, `chat`, `mediaIn` and `mediaOut` cost
+     * more or carry more risk, so each is a choice. The registry refuses a call that uses an ability that is off.
+     */
+    llm: z.object({ abilities: z.array(z.enum(LLM_ABILITIES)).default(["text", "json"]) }).strict().default({ abilities: ["text", "json"] }),
   })
   .strict()
   .superRefine((profile, ctx) => {
@@ -101,6 +109,7 @@ export const profiles = {
     allowedHosts: ["localhost", "127.0.0.1"],
     paths: { database: ".data/local/app.db", storage: ".data/local/files" },
     logFormat: "pretty",
+    llm: { abilities: ["text", "json"] },
   },
   dev: {
     env: "dev",
@@ -108,6 +117,7 @@ export const profiles = {
     allowedHosts: [],
     paths: {},
     logFormat: "json",
+    llm: { abilities: ["text", "json"] },
   },
   prod: {
     env: "prod",
@@ -115,6 +125,7 @@ export const profiles = {
     allowedHosts: ["api.paystack.co"],
     paths: {},
     logFormat: "json",
+    llm: { abilities: ["text", "json"] },
   },
 } as const satisfies Record<ProfileName, unknown>;
 

@@ -13,6 +13,7 @@ import { createLocalAuth } from "../adapters/auth/local/index.ts";
 import { createMemoryAuth } from "../adapters/auth/memory/index.ts";
 import { createDatabaseLimiter } from "../adapters/limiter/database/index.ts";
 import { createMemoryLimiter } from "../adapters/limiter/memory/index.ts";
+import { limitAbilities } from "../adapters/llm/abilities.ts";
 import { createAnthropicLlm } from "../adapters/llm/anthropic/index.ts";
 import { createCannedLlm } from "../adapters/llm/canned/index.ts";
 import { createGeminiLlm } from "../adapters/llm/gemini/index.ts";
@@ -39,7 +40,7 @@ import type { Database } from "../ports/database.ts";
 import type { IdGenerator } from "../ports/ids.ts";
 import type { RateLimiter } from "../ports/limiter.ts";
 import type { Logger } from "../ports/logger.ts";
-import type { Llm } from "../ports/llm.ts";
+import type { Ability, Llm } from "../ports/llm.ts";
 import type { Payments } from "../ports/payments.ts";
 import type { Metrics } from "../ports/metrics.ts";
 import type { ErrorReporter } from "../ports/reporter.ts";
@@ -57,6 +58,10 @@ export type Settings = {
   /** From LLM_MODEL and LLM_API_KEY. Empty when not set. Only the real llm adapters read them. */
   llmModel: string;
   llmKey: string;
+  /** From LLM_IMAGE_MODEL. Empty when not set. Needed only when `mediaOut` is on. */
+  llmImageModel: string;
+  /** The AI abilities the profile turns on. Every llm adapter is wrapped so a call that needs another is refused. */
+  llmAbilities: readonly Ability[];
 };
 
 export type Entry<T, Deps> = {
@@ -152,9 +157,18 @@ export const registry: Registry = {
     none: { hosts: OFFLINE, create: () => createNonePayments() },
   },
   llm: {
-    canned: { hosts: OFFLINE, create: () => createCannedLlm(DEFAULT_CANNED_RULES) },
-    anthropic: { hosts: ["api.anthropic.com"], create: (s, d) => unwrapLlm(createAnthropicLlm({ apiKey: s.llmKey, model: s.llmModel, logger: d.logger })) },
-    openai: { hosts: ["api.openai.com"], create: (s, d) => unwrapLlm(createOpenAiLlm({ apiKey: s.llmKey, model: s.llmModel, logger: d.logger })) },
-    gemini: { hosts: ["generativelanguage.googleapis.com"], create: (s, d) => unwrapLlm(createGeminiLlm({ apiKey: s.llmKey, model: s.llmModel, logger: d.logger })) },
+    canned: { hosts: OFFLINE, create: (s) => limitAbilities(createCannedLlm(DEFAULT_CANNED_RULES), s.llmAbilities) },
+    anthropic: {
+      hosts: ["api.anthropic.com"],
+      create: (s, d) => limitAbilities(unwrapLlm(createAnthropicLlm({ apiKey: s.llmKey, model: s.llmModel, logger: d.logger })), s.llmAbilities),
+    },
+    openai: {
+      hosts: ["api.openai.com"],
+      create: (s, d) => limitAbilities(unwrapLlm(createOpenAiLlm({ apiKey: s.llmKey, model: s.llmModel, imageModel: s.llmImageModel, logger: d.logger })), s.llmAbilities),
+    },
+    gemini: {
+      hosts: ["generativelanguage.googleapis.com"],
+      create: (s, d) => limitAbilities(unwrapLlm(createGeminiLlm({ apiKey: s.llmKey, model: s.llmModel, imageModel: s.llmImageModel, logger: d.logger })), s.llmAbilities),
+    },
   },
 };

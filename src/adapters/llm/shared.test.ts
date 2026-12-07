@@ -4,7 +4,9 @@ import { z } from "zod";
 import { defineTool } from "../../ports/llm.ts";
 import { createFixedClock } from "../clock/fixed/index.ts";
 import { createMemoryLogger } from "../logger/memory/index.ts";
-import { count, fetchWithTimeout, invalidOutput, keepOfferedCalls, logCall, parseJsonReply, toJsonSchema } from "./shared.ts";
+import { LlmInputSchema } from "../../ports/llm.ts";
+import type { Message } from "../../ports/llm.ts";
+import { checkAccepts, count, ensureCallIds, fromBase64, fetchWithTimeout, inputError, invalidOutput, keepOfferedCalls, logCall, mediaLog, mediaStats, normalizeInput, parseJsonReply, textOf, toBase64, toJsonSchema } from "./shared.ts";
 
 const Reply = z.object({ blocks: z.array(z.object({ kind: z.literal("text"), text: z.string().max(50) })) });
 
@@ -71,4 +73,83 @@ test("fetchWithTimeout maps a failure to a retryable network error and passes a 
   }
   const good = (async () => new Response("{}")) as unknown as typeof fetch;
   assert.equal((await fetchWithTimeout("openai", good, "https://x", {}, 100)).ok, true);
+});
+
+// ---- llm-media ----
+
+const png = new Uint8Array([1, 2, 3, 4]);
+const userImage: Message = { role: "user", parts: [{ kind: "text", text: "see" }, { kind: "image", mimeType: "image/png", data: png }, { kind: "file", mimeType: "application/pdf", data: png, name: "SECRET.pdf" }] };
+
+test("normalizeInput turns prompt, parts and messages into one message list", () => {
+  const parse = (input: object) => {
+    const r = LlmInputSchema.safeParse({ maxOutputTokens: 10, ...input });
+    assert.ok(r.success);
+    return normalizeInput(r.data);
+  };
+  const a = parse({ prompt: "hi", system: "sys" });
+  assert.deepEqual(a.messages, [{ role: "user", parts: [{ kind: "text", text: "hi" }] }]);
+  assert.equal(a.system, "sys");
+  assert.equal(a.timeoutMs, 8000);
+  assert.deepEqual(parse({ parts: userImage.role === "user" ? userImage.parts : [] }).messages, [userImage]);
+  assert.deepEqual(parse({ messages: [userImage] }).messages, [userImage]);
+  assert.equal("system" in parse({ prompt: "hi" }), false);
+});
+
+test("inputError keeps only our fixed texts, never a value from the input", () => {
+  const r = LlmInputSchema.safeParse({ maxOutputTokens: 10, parts: [{ kind: "image", mimeType: "image/bmp", data: png }] });
+  assert.ok(!r.success);
+  const e = inputError("openai", r.error);
+  assert.equal(e.kind, "validation");
+  assert.equal(e.message, "the input is not valid: image type is not allowed");
+  const structural = LlmInputSchema.safeParse({ maxOutputTokens: 10, parts: [{ kind: "image", mimeType: "image/png", data: "SECRET-BYTES" }] });
+  assert.ok(!structural.success);
+  assert.equal(inputError("openai", structural.error).message, "the input is not valid");
+});
+
+test("checkAccepts refuses a part kind the adapter does not take, and names the kind only", () => {
+  assert.equal(checkAccepts("x", ["text", "image", "file"], [userImage]), null);
+  const e = checkAccepts("x", ["text"], [userImage]);
+  assert.equal(e?.kind, "validation");
+  assert.equal(e?.message, "this adapter does not accept image parts");
+  assert.equal(checkAccepts("x", [], [{ role: "assistant", parts: [{ kind: "text", text: "a" }] }]), null);
+});
+
+test("toBase64 matches Buffer for small and large inputs", () => {
+  assert.equal(toBase64(new Uint8Array(0)), "");
+  assert.equal(toBase64(png), Buffer.from(png).toString("base64"));
+  const big = new Uint8Array(100000).map((_, i) => i % 251);
+  assert.equal(toBase64(big), Buffer.from(big).toString("base64"));
+});
+
+test("mediaStats and mediaLog count media parts and bytes, and log nothing for a text call", () => {
+  assert.deepEqual(mediaStats([userImage]), { parts: 2, bytes: 8 });
+  assert.deepEqual(mediaLog([userImage]), { parts: 2, mediaBytes: 8 });
+  assert.equal(mediaLog([{ role: "user", parts: [{ kind: "text", text: "hi" }] }]), undefined);
+});
+
+test("logCall adds the extra fields only when they are given", () => {
+  const logger = createMemoryLogger({ env: "local", clock: createFixedClock("2026-12-07T00:00:00.000Z") });
+  logCall(logger, "x", "m", null, 1, "ok", { parts: 2, mediaBytes: 8 });
+  assert.deepEqual(logger.entries[0]?.data, { adapter: "x", model: "m", inputTokens: 0, outputTokens: 0, ms: 1, result: "ok", parts: 2, mediaBytes: 8 });
+});
+
+test("textOf joins the text parts of user and assistant messages", () => {
+  const msgs: Message[] = [userImage, { role: "assistant", parts: [{ kind: "text", text: "ok" }] }, { role: "tool", results: [{ callId: "c", name: "t", result: "SECRET" }] }];
+  assert.equal(textOf(msgs), "see\nok");
+});
+
+test("ensureCallIds keeps ids, makes missing ones and keeps every id unique", () => {
+  assert.deepEqual(ensureCallIds([{ name: "a" }, { name: "b" }]).map((c) => c.id), ["call_1", "call_2"]);
+  assert.deepEqual(ensureCallIds([{ id: "x", name: "a" }, { id: "x", name: "b" }, { name: "c" }]).map((c) => c.id), ["x", "call_2", "call_3"]);
+});
+
+test("fromBase64 reads base64 and returns null for text that is not base64", () => {
+  assert.deepEqual(Array.from(fromBase64("AQID") ?? []), [1, 2, 3]);
+  assert.deepEqual(Array.from(fromBase64("") ?? [9]), []);
+  assert.equal(fromBase64("not base64 !!"), null);
+});
+
+test("keepOfferedCalls keeps the id of a call", () => {
+  const tool = defineTool({ name: "look_up", description: "d", inputSchema: z.object({}), readOnly: true });
+  assert.deepEqual(keepOfferedCalls([{ id: "c1", name: "look_up", input: {} }], [tool]).calls, [{ id: "c1", name: "look_up", input: {} }]);
 });

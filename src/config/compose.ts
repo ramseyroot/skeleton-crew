@@ -114,6 +114,8 @@ export function compose(options: ComposeOptions): ComposeResult {
     paystackSecret: options.env.PAYSTACK_SECRET_KEY ?? "",
     llmModel: options.env.LLM_MODEL ?? "",
     llmKey: options.env.LLM_API_KEY ?? "",
+    llmImageModel: options.env.LLM_IMAGE_MODEL ?? "",
+    llmAbilities: profile.llm.abilities,
   };
   try {
     const clock = reg.clock[profile.adapters.clock]!.create(settings, {});
@@ -128,6 +130,16 @@ export function compose(options: ComposeOptions): ComposeResult {
     const payments = reg.payments[profile.adapters.payments]!.create(settings, { clock, ids });
     const limiter = reg.limiter[profile.adapters.limiter]!.create(settings, { database, clock });
     const llm = reg.llm[profile.adapters.llm]!.create(settings, { logger });
+    // An ability the adapter cannot provide would only fail at the first call, so it stops startup instead.
+    const abilityProblems: string[] = [];
+    if (profile.llm.abilities.includes("mediaOut") && !llm.produces.includes("image")) {
+      const hint = settings.llmImageModel === "" ? " (LLM_IMAGE_MODEL is not set)" : "";
+      abilityProblems.push(`profile ${selected} turns on mediaOut, but the ${profile.adapters.llm} adapter makes no images${hint}`);
+    }
+    if (profile.llm.abilities.includes("mediaIn") && !(llm.accepts.includes("image") || llm.accepts.includes("file"))) {
+      abilityProblems.push(`profile ${selected} turns on mediaIn, but the ${profile.adapters.llm} adapter takes no images or files`);
+    }
+    if (abilityProblems.length > 0) return { ok: false, problems: abilityProblems };
     const dev = profile.env !== "prod";
     return { ok: true, value: { profile, app, dev, ports: { env: profile.env, database, cache, storage, clock, ids, logger, reporter, metrics, auth, payments, limiter, llm } } };
   } catch (thrown) {

@@ -43,7 +43,7 @@ All tasks run one at a time, in order, by the main agent. Each task runs only it
   - Mode: sequential
   - Writes: docs/provider-ports.md, README.md, conformance.config.json
   - Notes: protected file. Stop and ask for the user's unlock (`touch .conformance/unlock`) before starting. Docs get the `Llm` row, the four adapters and an example reply schema. Requirement 8.3, 8.4.
-- [ ] 10. Run the full check and finish
+- [x] 10. Run the full check and finish
   - Mode: sequential
   - Writes: .kiro/specs/llm-text/progress.md
   - Notes: conformance rules, `tsc --noEmit` and all tests, in parts if memory is tight. Fix any failure. Set the change plan to `done` in its own commit after the user reviews. Requirement 8.5.

@@ -28,3 +28,5 @@ Append-only. Format and resume procedure: `docs/change-process.md`, section 7.
 | 2026-12-07 17:30 | 8 | done | this | src/adapters/llm/contract.test.ts, plus four new files src/adapters/llm/<adapter>/<adapter>.contract.test.ts that call it (rule R20 needs a test per adapter that imports the contract; new files, so no existing file was edited) | Task 9: needs the unlock |
 | 2026-12-07 17:31 | 9 | started | | | Docs edited. conformance.config.json waits for the user unlock |
 | 2026-12-07 14:47 | 9 | done | this | docs/provider-ports.md, README.md, conformance.config.json | Task 10: full check |
+| 2026-12-07 14:48 | 10 | started | | | Run the full check in parts |
+| 2026-12-07 14:55 | 10 | done | this | .kiro/specs/llm-text/progress.md | User reviews, then the change plan is set to done |

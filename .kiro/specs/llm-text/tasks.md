@@ -19,7 +19,7 @@ All tasks run one at a time, in order, by the main agent. Each task runs only it
   - Mode: sequential
   - Writes: src/adapters/llm/anthropic/index.ts, src/adapters/llm/anthropic/map.ts, src/adapters/llm/anthropic/errors.ts, src/adapters/llm/anthropic/anthropic.test.ts, src/adapters/llm/anthropic/fixtures/**
   - Notes: Messages API, forced `reply` tool for JSON, `tool_use` blocks, error table with one test per row. Saved responses only. Test: `node --test src/adapters/llm/anthropic/anthropic.test.ts`. Requirements 2, 3, 5.3 to 5.7, 6.
-- [ ] 4. Add the openai adapter
+- [x] 4. Add the openai adapter
   - Mode: sequential
   - Writes: src/adapters/llm/openai/index.ts, src/adapters/llm/openai/map.ts, src/adapters/llm/openai/errors.ts, src/adapters/llm/openai/openai.test.ts, src/adapters/llm/openai/fixtures/**
   - Notes: Chat Completions, `response_format` JSON Schema, `tool_calls`. Test: `node --test src/adapters/llm/openai/openai.test.ts`. Requirements as task 3.

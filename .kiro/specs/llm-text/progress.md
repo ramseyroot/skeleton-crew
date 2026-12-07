@@ -16,3 +16,5 @@ Append-only. Format and resume procedure: `docs/change-process.md`, section 7.
 | 2026-12-07 15:32 | 2 | done | this | src/adapters/llm/canned/index.ts, errors.ts, canned.test.ts | Task 3: anthropic adapter |
 | 2026-12-07 15:33 | 3 | started | | | Write the anthropic adapter, fixtures and test. Also: completeJson takes no tools (validation error), so canned and the port note get one small touch-up
 | 2026-12-07 15:50 | 3 | done | this | src/adapters/llm/anthropic/**, plus a small touch-up of src/adapters/llm/canned/index.ts, canned.test.ts and src/ports/llm.ts (completeJson takes no tools) | Task 4: openai adapter |
+| 2026-12-07 15:51 | 4 | started | | | Write the openai adapter, fixtures and test |
+| 2026-12-07 16:05 | 4 | done | this | src/adapters/llm/openai/** | Task 5: gemini adapter |

@@ -18,3 +18,5 @@ Append-only. Format and resume procedure: `docs/change-process.md`, section 7.
 | 2026-12-07 21:10 | 3 | done | this | steps/pure/chat.finalInput.ts, chat.finalInput.test.ts | Task 4: api.chat.summarize |
 | 2026-12-07 21:15 | 4 | started | | | Shared step api.chat.summarize |
 | 2026-12-07 21:30 | 4 | done | this | steps/api/chat.summarize.ts, chat.summarize.test.ts. Note: a step can only write a debug message, and redaction drops it outside local and dev, so the failure count is visible there only (design decision 23 said a kind-only entry) | Task 5: db.chat.saveSummary |
+| 2026-12-07 21:35 | 5 | started | | | Shared step db.chat.saveSummary |
+| 2026-12-07 21:45 | 5 | done | this | steps/db/chat.saveSummary.ts, chat.saveSummary.test.ts. Any failed write of a summary (not only a conflict) falls back to the window input | Task 6: api.chat.reply |

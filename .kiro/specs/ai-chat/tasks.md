@@ -23,7 +23,7 @@ All tasks run one at a time, in order, by the main agent. Every file is new exce
   - Mode: sequential
   - Writes: src/features/ai-chat/steps/api/chat.summarize.ts, src/features/ai-chat/steps/api/chat.summarize.test.ts
   - Notes: one `complete` call, never fails the strip, logs only the error kind, tool results left out of the text. Test: `node --test src/features/ai-chat/steps/api/chat.summarize.test.ts`. Requirements 11.8 to 11.13, 8.6.
-- [ ] 5. Add the shared step db.chat.saveSummary
+- [x] 5. Add the shared step db.chat.saveSummary
   - Mode: sequential
   - Writes: src/features/ai-chat/steps/db/chat.saveSummary.ts, src/features/ai-chat/steps/db/chat.saveSummary.test.ts
   - Notes: create the summary row with the summary slot, a `conflict` is not an error. Test on `memory` and `sqlite`: `node --test src/features/ai-chat/steps/db/chat.saveSummary.test.ts`. Requirements 2.7, 11.9.

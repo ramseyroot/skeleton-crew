@@ -35,7 +35,7 @@ All tasks run one at a time, in order, by the main agent. Each task runs only it
   - Mode: sequential
   - Writes: src/adapters/llm/gemini/map.ts, src/adapters/llm/gemini/index.ts, src/adapters/llm/gemini/gemini.test.ts, src/adapters/llm/gemini/gemini.media.test.ts, src/adapters/llm/gemini/fixtures/**
   - Notes: `inlineData`, `functionResponse` matched by name, ids made by `ensureCallIds`, image output with one image per call. Same body check for a `prompt` call. Test: `node --test src/adapters/llm/gemini/gemini.test.ts src/adapters/llm/gemini/gemini.media.test.ts`. Then run `tsc --noEmit`. It must be green apart from the files of tasks 8 to 10. Requirements 3, 4.3, 4.5, 9.3, 10.
-- [ ] 8. Update the tool test and add the tool loop
+- [x] 8. Update the tool test and add the tool loop
   - Mode: sequential
   - Writes: src/lib/tool-call.test.ts, src/lib/tool-loop.ts, src/lib/tool-loop.test.ts
   - Notes: `runToolLoop` with the round limit and pending confirmation. Test: `node --test src/lib/tool-call.test.ts src/lib/tool-loop.test.ts`. Requirement 9.7.

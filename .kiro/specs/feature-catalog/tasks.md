@@ -7,7 +7,7 @@ updated: 2026-12-07
 
 All tasks run one at a time, in order, by the main agent. Tasks 1 to 3 run only their own test file. The full check runs once, in task 5. Each task ends with one commit named `task(feature-catalog/<id>): <title>` and a row in `progress.md`.
 
-- [ ] 1. Add the catalog file and the loader
+- [x] 1. Add the catalog file and the loader
   - Mode: sequential
   - Writes: features.catalog.json, scripts/conformance/catalog-features.ts, scripts/conformance/test/catalog-features.test.ts
   - Notes: read each feature's ports and required features from the code, then write the five entries (`accounts`, `api-keys`, `billing`, `profile`, `usage`). Test: `node --test scripts/conformance/test/catalog-features.test.ts`. Requirements 1.1 to 1.5.

@@ -1,0 +1,34 @@
+{
+  "features": [
+    {
+      "name": "accounts",
+      "summary": "Sign up, log in, log out and the signed-in account.",
+      "ports": ["auth", "database"],
+      "requires": []
+    },
+    {
+      "name": "api-keys",
+      "summary": "Create, list, rotate, revoke and verify API keys.",
+      "ports": ["database", "ids"],
+      "requires": ["accounts"]
+    },
+    {
+      "name": "billing",
+      "summary": "Plans, checkout, payment webhook and cancel.",
+      "ports": ["database", "payments"],
+      "requires": ["accounts"]
+    },
+    {
+      "name": "profile",
+      "summary": "View and save a user's display name.",
+      "ports": ["database"],
+      "requires": []
+    },
+    {
+      "name": "usage",
+      "summary": "Count requests and show the month's usage.",
+      "ports": ["database"],
+      "requires": []
+    }
+  ]
+}

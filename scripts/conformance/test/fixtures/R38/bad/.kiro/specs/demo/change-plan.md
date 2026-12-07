@@ -14,3 +14,4 @@ status: draft
 | db.user.setName | new | profile.save, profile.view | | | |
 | db.user.ghost | new | profile.save, profile.view | | | |
 | db.user.solo | new | profile.save | | | |
+| db.user.local | new | profile.save, profile.view | | | |

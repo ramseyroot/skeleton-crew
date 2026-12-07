@@ -73,6 +73,47 @@
       ]
     },
     {
+      "name": "api.chat.reply",
+      "class": "api",
+      "feature": "ai-chat",
+      "file": "src/features/ai-chat/steps/api/chat.reply.ts",
+      "input": "FinalInputSchema",
+      "output": "RepliedSchema",
+      "permissions": {
+        "reads": [],
+        "writes": [],
+        "storage": []
+      },
+      "errors": [
+        "forbidden",
+        "network",
+        "rate_limited",
+        "upstream"
+      ],
+      "usedBy": [
+        "chat.send",
+        "chat.submitResults"
+      ]
+    },
+    {
+      "name": "api.chat.summarize",
+      "class": "api",
+      "feature": "ai-chat",
+      "file": "src/features/ai-chat/steps/api/chat.summarize.ts",
+      "input": "PlannedSchema",
+      "output": "SummarizedSchema",
+      "permissions": {
+        "reads": [],
+        "writes": [],
+        "storage": []
+      },
+      "errors": [],
+      "usedBy": [
+        "chat.send",
+        "chat.submitResults"
+      ]
+    },
+    {
       "name": "cache.profile.read",
       "class": "cache",
       "feature": "profile",
@@ -408,6 +449,209 @@
       ]
     },
     {
+      "name": "db.chat.delete",
+      "class": "db",
+      "feature": "ai-chat",
+      "file": "src/features/ai-chat/steps/db/chat.delete.ts",
+      "input": "DeleteRequestSchema",
+      "output": "DeletedSchema",
+      "permissions": {
+        "reads": [
+          "chat_messages",
+          "conversations"
+        ],
+        "writes": [
+          "chat_messages",
+          "conversations"
+        ],
+        "storage": []
+      },
+      "errors": [
+        "network",
+        "not_found",
+        "unauthorized"
+      ],
+      "usedBy": [
+        "chat.delete"
+      ]
+    },
+    {
+      "name": "db.chat.history",
+      "class": "db",
+      "feature": "ai-chat",
+      "file": "src/features/ai-chat/steps/db/chat.history.ts",
+      "input": "CheckedPageSchema",
+      "output": "MessagePageSchema",
+      "permissions": {
+        "reads": [
+          "chat_messages",
+          "conversations"
+        ],
+        "writes": [],
+        "storage": []
+      },
+      "errors": [
+        "network",
+        "not_found",
+        "unauthorized"
+      ],
+      "usedBy": [
+        "chat.history"
+      ]
+    },
+    {
+      "name": "db.chat.list",
+      "class": "db",
+      "feature": "ai-chat",
+      "file": "src/features/ai-chat/steps/db/chat.list.ts",
+      "input": "CheckedPageSchema",
+      "output": "ConversationPageSchema",
+      "permissions": {
+        "reads": [
+          "conversations"
+        ],
+        "writes": [],
+        "storage": []
+      },
+      "errors": [
+        "network",
+        "unauthorized"
+      ],
+      "usedBy": [
+        "chat.list"
+      ]
+    },
+    {
+      "name": "db.chat.openSend",
+      "class": "db",
+      "feature": "ai-chat",
+      "file": "src/features/ai-chat/steps/db/chat.openSend.ts",
+      "input": "CheckedSendSchema",
+      "output": "OpenedSchema",
+      "permissions": {
+        "reads": [
+          "chat_messages",
+          "conversations"
+        ],
+        "writes": [
+          "chat_messages"
+        ],
+        "storage": []
+      },
+      "errors": [
+        "conflict",
+        "network",
+        "not_found",
+        "rate_limited",
+        "unauthorized",
+        "validation"
+      ],
+      "usedBy": [
+        "chat.send"
+      ]
+    },
+    {
+      "name": "db.chat.openSubmit",
+      "class": "db",
+      "feature": "ai-chat",
+      "file": "src/features/ai-chat/steps/db/chat.openSubmit.ts",
+      "input": "CheckedSubmitSchema",
+      "output": "OpenedSchema",
+      "permissions": {
+        "reads": [
+          "chat_messages",
+          "conversations"
+        ],
+        "writes": [
+          "chat_messages"
+        ],
+        "storage": []
+      },
+      "errors": [
+        "conflict",
+        "network",
+        "not_found",
+        "rate_limited",
+        "unauthorized",
+        "validation"
+      ],
+      "usedBy": [
+        "chat.submitResults"
+      ]
+    },
+    {
+      "name": "db.chat.saveReply",
+      "class": "db",
+      "feature": "ai-chat",
+      "file": "src/features/ai-chat/steps/db/chat.saveReply.ts",
+      "input": "RepliedSchema",
+      "output": "TurnViewSchema",
+      "permissions": {
+        "reads": [
+          "chat_messages"
+        ],
+        "writes": [
+          "chat_messages",
+          "conversations"
+        ],
+        "storage": []
+      },
+      "errors": [
+        "conflict",
+        "network",
+        "unauthorized"
+      ],
+      "usedBy": [
+        "chat.send",
+        "chat.submitResults"
+      ]
+    },
+    {
+      "name": "db.chat.saveSummary",
+      "class": "db",
+      "feature": "ai-chat",
+      "file": "src/features/ai-chat/steps/db/chat.saveSummary.ts",
+      "input": "SummarizedSchema",
+      "output": "SummarizedSchema",
+      "permissions": {
+        "reads": [],
+        "writes": [
+          "chat_messages"
+        ],
+        "storage": []
+      },
+      "errors": [
+        "unauthorized"
+      ],
+      "usedBy": [
+        "chat.send",
+        "chat.submitResults"
+      ]
+    },
+    {
+      "name": "db.chat.start",
+      "class": "db",
+      "feature": "ai-chat",
+      "file": "src/features/ai-chat/steps/db/chat.start.ts",
+      "input": "CheckedStartSchema",
+      "output": "StartedSchema",
+      "permissions": {
+        "reads": [],
+        "writes": [
+          "conversations"
+        ],
+        "storage": []
+      },
+      "errors": [
+        "conflict",
+        "network",
+        "unauthorized"
+      ],
+      "usedBy": [
+        "chat.start"
+      ]
+    },
+    {
       "name": "db.keys.create",
       "class": "db",
       "feature": "api-keys",
@@ -726,6 +970,125 @@
       ]
     },
     {
+      "name": "pure.chat.finalInput",
+      "class": "pure",
+      "feature": "ai-chat",
+      "file": "src/features/ai-chat/steps/pure/chat.finalInput.ts",
+      "input": "SummarizedSchema",
+      "output": "FinalInputSchema",
+      "permissions": {
+        "reads": [],
+        "writes": [],
+        "storage": []
+      },
+      "errors": [
+        "validation"
+      ],
+      "usedBy": [
+        "chat.send",
+        "chat.submitResults"
+      ]
+    },
+    {
+      "name": "pure.chat.parsePage",
+      "class": "pure",
+      "feature": "ai-chat",
+      "file": "src/features/ai-chat/steps/pure/chat.parsePage.ts",
+      "input": "PageRequestSchema",
+      "output": "CheckedPageSchema",
+      "permissions": {
+        "reads": [],
+        "writes": [],
+        "storage": []
+      },
+      "errors": [
+        "unauthorized",
+        "validation"
+      ],
+      "usedBy": [
+        "chat.history",
+        "chat.list"
+      ]
+    },
+    {
+      "name": "pure.chat.parseSend",
+      "class": "pure",
+      "feature": "ai-chat",
+      "file": "src/features/ai-chat/steps/pure/chat.parseSend.ts",
+      "input": "SendRequestSchema",
+      "output": "CheckedSendSchema",
+      "permissions": {
+        "reads": [],
+        "writes": [],
+        "storage": []
+      },
+      "errors": [
+        "unauthorized",
+        "validation"
+      ],
+      "usedBy": [
+        "chat.send"
+      ]
+    },
+    {
+      "name": "pure.chat.parseStart",
+      "class": "pure",
+      "feature": "ai-chat",
+      "file": "src/features/ai-chat/steps/pure/chat.parseStart.ts",
+      "input": "StartRequestSchema",
+      "output": "CheckedStartSchema",
+      "permissions": {
+        "reads": [],
+        "writes": [],
+        "storage": []
+      },
+      "errors": [
+        "unauthorized",
+        "validation"
+      ],
+      "usedBy": [
+        "chat.start"
+      ]
+    },
+    {
+      "name": "pure.chat.parseSubmit",
+      "class": "pure",
+      "feature": "ai-chat",
+      "file": "src/features/ai-chat/steps/pure/chat.parseSubmit.ts",
+      "input": "SubmitRequestSchema",
+      "output": "CheckedSubmitSchema",
+      "permissions": {
+        "reads": [],
+        "writes": [],
+        "storage": []
+      },
+      "errors": [
+        "unauthorized",
+        "validation"
+      ],
+      "usedBy": [
+        "chat.submitResults"
+      ]
+    },
+    {
+      "name": "pure.chat.plan",
+      "class": "pure",
+      "feature": "ai-chat",
+      "file": "src/features/ai-chat/steps/pure/chat.plan.ts",
+      "input": "OpenedSchema",
+      "output": "PlannedSchema",
+      "permissions": {
+        "reads": [],
+        "writes": [],
+        "storage": []
+      },
+      "errors": [],
+      "usedBy": [
+        "chat.send",
+        "chat.submitResults"
+      ]
+    },
+    {
       "name": "pure.keys.parseCreate",
       "class": "pure",
       "feature": "api-keys",
@@ -964,6 +1327,126 @@
         "writes": [
           "payment_events",
           "subscriptions"
+        ],
+        "storage": []
+      }
+    },
+    {
+      "name": "chat.delete",
+      "feature": "ai-chat",
+      "file": "src/features/ai-chat/strips/chat.delete.strip.ts",
+      "steps": [
+        "db.chat.delete"
+      ],
+      "budget": {
+        "reads": [
+          "chat_messages",
+          "conversations"
+        ],
+        "writes": [
+          "chat_messages",
+          "conversations"
+        ],
+        "storage": []
+      }
+    },
+    {
+      "name": "chat.history",
+      "feature": "ai-chat",
+      "file": "src/features/ai-chat/strips/chat.history.strip.ts",
+      "steps": [
+        "pure.chat.parsePage",
+        "db.chat.history"
+      ],
+      "budget": {
+        "reads": [
+          "chat_messages",
+          "conversations"
+        ],
+        "writes": [],
+        "storage": []
+      }
+    },
+    {
+      "name": "chat.list",
+      "feature": "ai-chat",
+      "file": "src/features/ai-chat/strips/chat.list.strip.ts",
+      "steps": [
+        "pure.chat.parsePage",
+        "db.chat.list"
+      ],
+      "budget": {
+        "reads": [
+          "conversations"
+        ],
+        "writes": [],
+        "storage": []
+      }
+    },
+    {
+      "name": "chat.send",
+      "feature": "ai-chat",
+      "file": "src/features/ai-chat/strips/chat.send.strip.ts",
+      "steps": [
+        "pure.chat.parseSend",
+        "db.chat.openSend",
+        "pure.chat.plan",
+        "api.chat.summarize",
+        "db.chat.saveSummary",
+        "pure.chat.finalInput",
+        "api.chat.reply",
+        "db.chat.saveReply"
+      ],
+      "budget": {
+        "reads": [
+          "chat_messages",
+          "conversations"
+        ],
+        "writes": [
+          "chat_messages",
+          "conversations"
+        ],
+        "storage": []
+      }
+    },
+    {
+      "name": "chat.start",
+      "feature": "ai-chat",
+      "file": "src/features/ai-chat/strips/chat.start.strip.ts",
+      "steps": [
+        "pure.chat.parseStart",
+        "db.chat.start"
+      ],
+      "budget": {
+        "reads": [],
+        "writes": [
+          "conversations"
+        ],
+        "storage": []
+      }
+    },
+    {
+      "name": "chat.submitResults",
+      "feature": "ai-chat",
+      "file": "src/features/ai-chat/strips/chat.submitResults.strip.ts",
+      "steps": [
+        "pure.chat.parseSubmit",
+        "db.chat.openSubmit",
+        "pure.chat.plan",
+        "api.chat.summarize",
+        "db.chat.saveSummary",
+        "pure.chat.finalInput",
+        "api.chat.reply",
+        "db.chat.saveReply"
+      ],
+      "budget": {
+        "reads": [
+          "chat_messages",
+          "conversations"
+        ],
+        "writes": [
+          "chat_messages",
+          "conversations"
         ],
         "storage": []
       }

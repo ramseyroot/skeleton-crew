@@ -1,0 +1,22 @@
+{
+  "name": "ai-chat",
+  "module": "aiChatFeature",
+  "routes": [
+    {
+      "stub": "src/app/api/v1/chat/conversations/route.ts",
+      "content": "// Route stub: the route lives in its feature. Delete this file when the feature is removed.\nimport { listEndpoint, startEndpoint } from \"../../../../../features/ai-chat/index.ts\";\nimport { handleApi } from \"../../../../api.ts\";\n\nexport const GET = (request: Request) => handleApi(request, listEndpoint);\nexport const POST = (request: Request) => handleApi(request, startEndpoint);"
+    },
+    {
+      "stub": "src/app/api/v1/chat/conversations/[id]/route.ts",
+      "content": "// Route stub: the route lives in its feature. Delete this file when the feature is removed.\nimport { deleteEndpoint } from \"../../../../../../features/ai-chat/index.ts\";\nimport { handleApi } from \"../../../../../api.ts\";\n\nexport const DELETE = (request: Request) => handleApi(request, deleteEndpoint);"
+    },
+    {
+      "stub": "src/app/api/v1/chat/conversations/[id]/messages/route.ts",
+      "content": "// Route stub: the route lives in its feature. Delete this file when the feature is removed.\nimport { historyEndpoint, sendEndpoint } from \"../../../../../../../features/ai-chat/index.ts\";\nimport { handleApi } from \"../../../../../../api.ts\";\n\nexport const GET = (request: Request) => handleApi(request, historyEndpoint);\nexport const POST = (request: Request) => handleApi(request, sendEndpoint);"
+    },
+    {
+      "stub": "src/app/api/v1/chat/conversations/[id]/results/route.ts",
+      "content": "// Route stub: the route lives in its feature. Delete this file when the feature is removed.\nimport { submitResultsEndpoint } from \"../../../../../../../features/ai-chat/index.ts\";\nimport { handleApi } from \"../../../../../../api.ts\";\n\nexport const POST = (request: Request) => handleApi(request, submitResultsEndpoint);"
+    }
+  ]
+}

@@ -9,3 +9,5 @@
 - [ ] 3. Strip view
   - Writes: src/features/demo/strips/profile.view.strip.ts
 
+- [ ] 4. Create local after the strips, not sequential
+  - Writes: src/features/demo/steps/db/user.local.ts

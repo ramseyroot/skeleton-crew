@@ -1,0 +1,77 @@
+---
+created: 2026-12-07
+updated: 2026-12-07
+---
+
+# Tasks: AI Chat
+
+All tasks run one at a time, in order, by the main agent. Every file is new except the ones named in the change plan, so `tsc` stays green. Each task runs only its own test files with `node --test`, one run at a time. The strip tasks run their tests on the `memory` and the `sqlite` database. The conformance rules run after tasks 14 and 15, in the background. The full check runs once, in task 17, in parts. Each task ends with one commit named `task(ai-chat/<id>): <title>` and a row in `progress.md`. All paths are under `src/features/ai-chat/` unless they start with another folder.
+
+- [x] 1. Add data, settings, the tools file and the pure helpers
+  - Mode: sequential
+  - Writes: src/features/ai-chat/domain.ts, src/features/ai-chat/settings.ts, src/features/ai-chat/tools.ts, src/features/ai-chat/pure.ts, src/features/ai-chat/testing.ts, src/features/ai-chat/pure.test.ts, src/features/ai-chat/domain.test.ts
+  - Notes: collections, Zod schemas and view types; the owner check that answers `not_found`; `estimateTokens`, `messageText`, `dayKeyOf`, `slotOf`, `summarySlotOf`; `testing.ts` builds test ports with `canned` and a chosen database. Test: `node --test src/features/ai-chat/pure.test.ts src/features/ai-chat/domain.test.ts`. Requirements 2, 6.3.
+- [x] 2. Add the shared step pure.chat.plan
+  - Mode: sequential
+  - Writes: src/features/ai-chat/steps/pure/chat.plan.ts, src/features/ai-chat/steps/pure/chat.plan.test.ts
+  - Notes: the `window` cut and its tool-pair rule, the `summary` input, the trigger and `KEEP_RECENT`, and `due`. Test: `node --test src/features/ai-chat/steps/pure/chat.plan.test.ts`. Requirements 11.1, 11.6 to 11.8, 4.4.
+- [x] 3. Add the shared step pure.chat.finalInput
+  - Mode: sequential
+  - Writes: src/features/ai-chat/steps/pure/chat.finalInput.ts, src/features/ai-chat/steps/pure/chat.finalInput.test.ts
+  - Notes: apply the input limit, the fallback to `window` after a failed summary, drop the oldest messages, refuse a last message that is too long. Test: `node --test src/features/ai-chat/steps/pure/chat.finalInput.test.ts`. Requirements 11.2 to 11.5, 11.11.
+- [x] 4. Add the shared step api.chat.summarize
+  - Mode: sequential
+  - Writes: src/features/ai-chat/steps/api/chat.summarize.ts, src/features/ai-chat/steps/api/chat.summarize.test.ts
+  - Notes: one `complete` call, never fails the strip, logs only the error kind, tool results left out of the text. Test: `node --test src/features/ai-chat/steps/api/chat.summarize.test.ts`. Requirements 11.8 to 11.13, 8.6.
+- [x] 5. Add the shared step db.chat.saveSummary
+  - Mode: sequential
+  - Writes: src/features/ai-chat/steps/db/chat.saveSummary.ts, src/features/ai-chat/steps/db/chat.saveSummary.test.ts
+  - Notes: create the summary row with the summary slot, a `conflict` is not an error. Test on `memory` and `sqlite`: `node --test src/features/ai-chat/steps/db/chat.saveSummary.test.ts`. Requirements 2.7, 11.9.
+- [x] 6. Add the shared step api.chat.reply
+  - Mode: sequential
+  - Writes: src/features/ai-chat/steps/api/chat.reply.ts, src/features/ai-chat/steps/api/chat.reply.test.ts
+  - Notes: one `complete` call with `chatTools`, `maxOutputTokens` 800, port errors pass through. Test: `node --test src/features/ai-chat/steps/api/chat.reply.test.ts`. Requirements 4.3, 4.5, 4.6, 5.2.
+- [x] 7. Add the shared step db.chat.saveReply
+  - Mode: sequential
+  - Writes: src/features/ai-chat/steps/db/chat.saveReply.ts, src/features/ai-chat/steps/db/chat.saveReply.test.ts
+  - Notes: create the assistant row, touch the conversation, return the reply and the pending calls. Test on `memory` and `sqlite`: `node --test src/features/ai-chat/steps/db/chat.saveReply.test.ts`. Requirements 4.3, 5.1.
+- [x] 8. Add the shared step pure.chat.parsePage
+  - Mode: sequential
+  - Writes: src/features/ai-chat/steps/pure/chat.parsePage.ts, src/features/ai-chat/steps/pure/chat.parsePage.test.ts
+  - Notes: `limit` 1 to 100 with a default of 20, and `cursor`. Test: `node --test src/features/ai-chat/steps/pure/chat.parsePage.test.ts`. Requirements 3.2, 3.3.
+- [x] 9. Add the strip chat.start
+  - Mode: sequential
+  - Writes: src/features/ai-chat/steps/pure/chat.parseStart.ts, src/features/ai-chat/steps/pure/chat.parseStart.test.ts, src/features/ai-chat/steps/db/chat.start.ts, src/features/ai-chat/steps/db/chat.start.test.ts, src/features/ai-chat/strips/chat.start.strip.ts, src/features/ai-chat/strips/chat.start.strip.test.ts
+  - Notes: sensitive, signed-in check, title 0 to 80 characters. Test on `memory` and `sqlite`. Requirements 3.1, 3.5, 8.1.
+- [x] 10. Add the strip chat.list
+  - Mode: sequential
+  - Writes: src/features/ai-chat/steps/db/chat.list.ts, src/features/ai-chat/steps/db/chat.list.test.ts, src/features/ai-chat/strips/chat.list.strip.ts, src/features/ai-chat/strips/chat.list.strip.test.ts
+  - Notes: newest first, a page and a cursor, never another account's conversation. Test on `memory` and `sqlite`. Requirement 3.2.
+- [x] 11. Add the strip chat.history
+  - Mode: sequential
+  - Writes: src/features/ai-chat/steps/db/chat.history.ts, src/features/ai-chat/steps/db/chat.history.test.ts, src/features/ai-chat/strips/chat.history.strip.ts, src/features/ai-chat/strips/chat.history.strip.test.ts
+  - Notes: owner check with `not_found`, summaries hidden unless asked. Test on `memory` and `sqlite`. Requirements 3.3, 3.4, 11.14.
+- [x] 12. Add the strip chat.delete
+  - Mode: sequential
+  - Writes: src/features/ai-chat/steps/db/chat.delete.ts, src/features/ai-chat/steps/db/chat.delete.test.ts, src/features/ai-chat/strips/chat.delete.strip.ts, src/features/ai-chat/strips/chat.delete.strip.test.ts
+  - Notes: one atomic batch for every row and the conversation, a failed write removes nothing. Test on `memory` and `sqlite`. Requirement 7.
+- [x] 13. Add the strip chat.send
+  - Mode: sequential
+  - Writes: src/features/ai-chat/steps/pure/chat.parseSend.ts, src/features/ai-chat/steps/pure/chat.parseSend.test.ts, src/features/ai-chat/steps/db/chat.openSend.ts, src/features/ai-chat/steps/db/chat.openSend.test.ts, src/features/ai-chat/strips/chat.send.strip.ts, src/features/ai-chat/strips/chat.send.strip.test.ts
+  - Notes: the eight-step chain with the shared steps. Test: ownership, the day cap, the row cap, a race on the order number, a failed model call that keeps the user row, a summary made, a summary failing, the input limit, and no text in any log entry. Run on `memory` and `sqlite`. Requirements 4, 6, 8, 11.
+- [x] 14. Add the strip chat.submitResults, the endpoints and the feature module
+  - Mode: sequential
+  - Writes: src/features/ai-chat/steps/pure/chat.parseSubmit.ts, src/features/ai-chat/steps/pure/chat.parseSubmit.test.ts, src/features/ai-chat/steps/db/chat.openSubmit.ts, src/features/ai-chat/steps/db/chat.openSubmit.test.ts, src/features/ai-chat/strips/chat.submitResults.strip.ts, src/features/ai-chat/strips/chat.submitResults.strip.test.ts, src/features/ai-chat/endpoints.ts, src/features/ai-chat/endpoints.test.ts, src/features/ai-chat/feature.ts, src/features/ai-chat/index.ts, src/features/ai-chat/feature.json, features.catalog.json, scripts/conformance/test/catalog-features.test.ts, tests/lib/feature.test.ts, tests/e2e/platform.test.ts
+  - Notes: the last two files only if they count the features. Results must match the pending calls, and a round limit of 5. The route stubs are in `feature.json` and the feature ships off: it is not in `src/app/features.ts`. Test: this task's tests, then `node --test scripts/conformance/test/catalog-features.test.ts`, then `tsc --noEmit`, then `pnpm feature list` shows `ai-chat` as installed off, then the conformance rules in the background. Requirements 1, 5, 9.
+- [x] 15. Regenerate the generated catalog and add the loop test
+  - Mode: sequential
+  - Writes: docs/generated/catalog.md, docs/generated/catalog.json, src/features/ai-chat/loop.test.ts
+  - Notes: run `pnpm conformance --write-catalog`. The loop test is the documented loop with a stub tool strip, `runToolCall`, a confirmation that waits, and the 5-round stop. Test: `node --test src/features/ai-chat/loop.test.ts`, then the conformance rules in the background. Requirements 5.5, 10.2.
+- [x] 16. Write the docs
+  - Mode: sequential
+  - Writes: docs/ai-chat.md, docs/provider-ports.md, README.md
+  - Notes: how to turn it on, the `chat` ability, the memory choices, the input limit, the settings, the routes, the tools file, the loop, who can read chats, what is not included, and a note that an `enable` followed by `disable` leaves the files as they were. Run the conformance rules after, including R41 (dates). Requirements 1.6, 8.4, 10.4.
+- [x] 17. Run the full check and finish
+  - Mode: sequential
+  - Writes: .kiro/specs/ai-chat/progress.md
+  - Notes: conformance rules, `tsc --noEmit`, all tests and the conformance tests, in parts and in the background if memory is tight. Also run `pnpm feature enable ai-chat --yes` then `disable` on a clean copy of the tree, or in a temporary commit that is reverted, to check it works. Fix any failure. Set the change plan to `done` in its own commit after the user reviews. Requirement 10.5.

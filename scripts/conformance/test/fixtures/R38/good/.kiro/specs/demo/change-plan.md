@@ -13,3 +13,4 @@ status: draft
 |---|---|---|---|---|---|
 | db.user.setName | new | profile.save, profile.view | | | |
 | db.user.solo | new | profile.save | | | |
+| db.user.rename | new | profile.save, profile.view | | Shared inside one feature, so it lives in that feature | |

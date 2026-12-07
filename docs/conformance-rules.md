@@ -383,10 +383,10 @@ Each rule section has this shape, and the meta tests check that every label is p
 ## R38 plan-shared-new-once
 
 - **Severity:** error
-- **Catches:** a `new` step that the change plan says more than one strip in the spec uses, when it is not created by exactly one sequential task placed before the tasks of those strips. A step used by several strips is shared, so its file is found by convention: `src/shared/steps/<class>/<rest of name>.ts`. Strip tasks are found by a `Writes:` entry for `src/features/<feature>/strips/<strip>.strip.ts`.
+- **Catches:** a `new` step that the change plan says more than one strip in the spec uses, when it is not created by exactly one sequential task placed before the tasks of those strips. A step used by several strips is shared, so its file is found by convention: `src/shared/steps/<class>/<rest of name>.ts`. When all those strips are in one feature, the step may instead live in that feature: `src/features/<feature>/steps/<class>/<rest of name>.ts`, so deleting the feature folder still removes it. Strip tasks are found by a `Writes:` entry for `src/features/<feature>/strips/<strip>.strip.ts`.
 - **Why:** without this, two parallel agents each build their own copy of the shared step.
 - **Failing example:** `db.user.setName` used by `profile.save` and `profile.view`, created by a parallel task, or by no task.
-- **Passing example:** task 1 (sequential) writes `src/shared/steps/db/user.setName.ts`, tasks 2 and 3 build the strips.
+- **Passing example:** task 1 (sequential) writes `src/shared/steps/db/user.setName.ts`, tasks 2 and 3 build the strips. Or, when both strips are in `demo`, task 1 writes `src/features/demo/steps/db/user.setName.ts`.
 - **Fix:** give the shared step its own sequential task before the strip tasks.
 
 ## R39 plan-no-near-duplicates

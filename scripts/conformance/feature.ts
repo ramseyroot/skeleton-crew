@@ -11,6 +11,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, posix, resolve } from "node:path";
 import { loadConfig, type Config } from "./config.ts";
+import { readCatalog, type CatalogEntry } from "./catalog-features.ts";
 import { featureFolders } from "./layout.ts";
 import { isInside } from "./project.ts";
 
@@ -161,26 +162,61 @@ function dirtyMessage(root: string, paths: string[]): string | null {
 
 // ---- commands ---------------------------------------------------------------
 
+const STATE_TEXT: Record<FeatureState, string> = { enabled: "installed on", disabled: "installed off", inconsistent: "inconsistent" };
+
+/** Lists every feature: the catalog's, and any folder not in the catalog. Changes no file. */
 export function listFeatures(root: string): CommandResult {
   const config = loadConfig(root);
   const names = featureFolders(root, config.folders);
-  if (names.length === 0) return done("No features.");
+  const catalog = readCatalog(root);
+  const entries = "entries" in catalog ? catalog.entries : [];
+  if (names.length === 0 && entries.length === 0) return done("No features.");
+  const byName = new Map(entries.map((e) => [e.name, e]));
   const lines: string[] = [];
+  if ("error" in catalog) lines.push(`catalog could not be read: ${catalog.error}`);
+  const state = new Map<string, string>();
+  const installed: string[] = [];
+  const blocks: string[][] = [];
   for (const name of names) {
     const m = readManifest(root, config, name);
+    const entry = byName.get(name);
     const { steps, strips } = folderListing(root, config, name);
+    const block: string[] = [];
     if (typeof m === "string") {
-      lines.push(`${name}: manifest problem: ${m}`, `  strips: ${strips.length}, steps: ${steps.length}`);
-      continue;
+      state.set(name, "manifest problem");
+      block.push(`${name}: manifest problem: ${m}`);
+    } else {
+      const st = STATE_TEXT[stateOf(root, config, name, m)];
+      state.set(name, st);
+      block.push(`${name}: ${st}${entry || "error" in catalog ? "" : " (not in catalog)"}`);
     }
-    lines.push(
-      `${name}: ${stateOf(root, config, name, m)}`,
-      `  strips: ${strips.map((s) => s.replace(/^strips\/|\.strip\.ts$/g, "")).join(", ") || "-"}`,
-      `  steps: ${steps.map((s) => s.replace(/^steps\//, "")).join(", ") || "-"}`,
-      `  route stubs: ${m.routes.map((r) => r.stub).join(", ") || "-"}`,
-    );
+    if (entry) block.push(...entryLines(entry));
+    block.push(`  strips: ${strips.map((s) => s.replace(/^strips\/|\.strip\.ts$/g, "")).join(", ") || "-"}`, `  steps: ${steps.map((s) => s.replace(/^steps\//, "")).join(", ") || "-"}`);
+    if (typeof m !== "string") block.push(`  route stubs: ${m.routes.map((r) => r.stub).join(", ") || "-"}`);
+    installed.push(name);
+    blocks.push(block);
+  }
+  const available = entries.filter((e) => !names.includes(e.name)).sort((x, y) => x.name.localeCompare(y.name));
+  const sorted = installed.map((n, i) => ({ n, b: blocks[i] as string[] })).sort((x, y) => x.n.localeCompare(y.n));
+  for (const { b } of sorted) lines.push(...b);
+  for (const e of available) {
+    state.set(e.name, "available");
+    lines.push(`${e.name}: available`, ...entryLines(e));
+  }
+  for (const e of entries) {
+    if (state.get(e.name) !== "installed on") continue;
+    for (const r of e.requires) {
+      const other = state.get(r) ?? "not in the catalog";
+      if (other !== "installed on") lines.push(`warning: ${e.name} is on but ${r} is ${other}`);
+    }
   }
   return done(lines.join("\n"));
+}
+
+function entryLines(e: CatalogEntry): string[] {
+  const ports = e.ports.length > 0 ? `ports ${e.ports.join(", ")}` : "";
+  const feats = e.requires.length > 0 ? `features ${e.requires.join(", ")}` : "";
+  return [`  summary: ${e.summary}`, `  needs: ${[ports, feats].filter(Boolean).join("; ") || "-"}`];
 }
 
 function sharedStepsUsedBy(root: string, config: Config, name: string): string[] {
@@ -195,7 +231,12 @@ function sharedStepsUsedBy(root: string, config: Config, name: string): string[]
 
 export function showFeature(root: string, name: string): CommandResult {
   const config = loadConfig(root);
-  if (!featureFolders(root, config.folders).includes(name)) return fail(`there is no feature "${name}" in ${config.folders.features}/`);
+  if (!featureFolders(root, config.folders).includes(name)) {
+    const catalog = readCatalog(root);
+    const entry = "entries" in catalog ? catalog.entries.find((e) => e.name === name) : undefined;
+    if (entry) return done([`feature ${name}: available`, ...entryLines(entry), `  not installed: no folder in ${config.folders.features}/`].join("\n"));
+    return fail(`there is no feature "${name}" in ${config.folders.features}/`);
+  }
   const m = readManifest(root, config, name);
   const manifest = typeof m === "string" ? null : m;
   const { steps, strips } = folderListing(root, config, name);

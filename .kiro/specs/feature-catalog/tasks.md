@@ -11,7 +11,7 @@ All tasks run one at a time, in order, by the main agent. Tasks 1 to 3 run only 
   - Mode: sequential
   - Writes: features.catalog.json, scripts/conformance/catalog-features.ts, scripts/conformance/test/catalog-features.test.ts
   - Notes: read each feature's ports and required features from the code, then write the five entries (`accounts`, `api-keys`, `billing`, `profile`, `usage`). Test: `node --test scripts/conformance/test/catalog-features.test.ts`. Requirements 1.1 to 1.5.
-- [ ] 2. Make `pnpm feature list` and `show` use the catalog
+- [x] 2. Make `pnpm feature list` and `show` use the catalog
   - Mode: sequential
   - Writes: scripts/conformance/feature.ts, scripts/conformance/test/feature.test.ts
   - Notes: states, layout, order, needs warning, bad-catalog fallback, `show` on an available feature, prune then list. The existing disable, enable and prune tests must still pass. Test: `node --test scripts/conformance/test/feature.test.ts`. Requirements 2.1 to 2.7 and 3.1 to 3.3.

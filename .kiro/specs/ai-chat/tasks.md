@@ -39,7 +39,7 @@ All tasks run one at a time, in order, by the main agent. Every file is new exce
   - Mode: sequential
   - Writes: src/features/ai-chat/steps/pure/chat.parsePage.ts, src/features/ai-chat/steps/pure/chat.parsePage.test.ts
   - Notes: `limit` 1 to 100 with a default of 20, and `cursor`. Test: `node --test src/features/ai-chat/steps/pure/chat.parsePage.test.ts`. Requirements 3.2, 3.3.
-- [ ] 9. Add the strip chat.start
+- [x] 9. Add the strip chat.start
   - Mode: sequential
   - Writes: src/features/ai-chat/steps/pure/chat.parseStart.ts, src/features/ai-chat/steps/pure/chat.parseStart.test.ts, src/features/ai-chat/steps/db/chat.start.ts, src/features/ai-chat/steps/db/chat.start.test.ts, src/features/ai-chat/strips/chat.start.strip.ts, src/features/ai-chat/strips/chat.start.strip.test.ts
   - Notes: sensitive, signed-in check, title 0 to 80 characters. Test on `memory` and `sqlite`. Requirements 3.1, 3.5, 8.1.

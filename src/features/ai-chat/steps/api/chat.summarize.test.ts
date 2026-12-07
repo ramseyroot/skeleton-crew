@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { createCannedLlm } from "../../../../adapters/llm/canned/index.ts";
 import type { CannedRule } from "../../../../adapters/llm/canned/index.ts";
 import type { Principal } from "../../../../lib/principal.ts";
-import type { Message } from "../../../../ports/llm.ts";
+import type { ChatMessage as Message } from "../../domain.ts";
 import type { ChatSettings } from "../../domain.ts";
 import { SUMMARY_INSTRUCTION, SYSTEM_PROMPT } from "../../settings.ts";
 import { assistantMsg, makeTestPorts, spyLlm, testSettings, toolMsg, userMsg } from "../../testing.ts";

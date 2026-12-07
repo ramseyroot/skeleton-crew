@@ -1,6 +1,5 @@
 import { err, makeError, ok } from "../../../../lib/result.ts";
 import { defineStep } from "../../../../lib/step.ts";
-import type { Message } from "../../../../ports/llm.ts";
 import { FinalInputSchema, RepliedSchema } from "../../domain.ts";
 import { REPLY_MAX_OUTPUT_TOKENS } from "../../settings.ts";
 import { chatTools } from "../../tools.ts";
@@ -22,7 +21,7 @@ export const replyChat = defineStep({
   run: async (input, ctx) => {
     const reply = await ctx.llm.complete({
       system: input.system,
-      messages: input.messages as Message[],
+      messages: input.messages,
       ...(chatTools.length > 0 ? { tools: chatTools } : {}),
       maxOutputTokens: REPLY_MAX_OUTPUT_TOKENS,
     });

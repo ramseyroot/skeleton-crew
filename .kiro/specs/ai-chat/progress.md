@@ -26,3 +26,5 @@ Append-only. Format and resume procedure: `docs/change-process.md`, section 7.
 | 2026-12-07 22:20 | 7 | done | this | steps/db/chat.saveReply.ts, chat.saveReply.test.ts. The turn it returns is `{ text, pending, model, usage }` (the design listed `toolCalls` and `pending`, which would be the same list) | Task 8: pure.chat.parsePage |
 | 2026-12-07 22:25 | 8 | started | | | Shared step pure.chat.parsePage |
 | 2026-12-07 22:35 | 8 | done | this | steps/pure/chat.parsePage.ts, chat.parsePage.test.ts | Task 9: strip chat.start |
+| 2026-12-07 22:40 | 9 | started | | | Strip chat.start |
+| 2026-12-07 23:05 | 9 | done | this | steps/pure/chat.parseStart.ts, steps/db/chat.start.ts, strips/chat.start.strip.ts and their tests. Also (after tsc): a text-only `ChatMessage` type in domain.ts, used instead of the port `Message` in pure.ts, testing.ts, the steps and their tests | Task 10: strip chat.list |

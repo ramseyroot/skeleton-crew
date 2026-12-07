@@ -6,7 +6,7 @@ import type { Principal } from "../../lib/principal.ts";
 import type { Llm, LlmInput } from "../../ports/llm.ts";
 import { makeTestPorts as makeGenericTestPorts } from "../../test-utils/ports.ts";
 import type { DatabaseKind } from "../../test-utils/ports.ts";
-import type { Message } from "../../ports/llm.ts";
+import type { ChatMessage as Message } from "./domain.ts";
 import { collections } from "./domain.ts";
 import type { ChatSettings, StoredRow } from "./domain.ts";
 import { DAILY_CAP, INPUT_LIMIT_TOKENS, KEEP_RECENT, MAX_ROWS, MEMORY, SUMMARY_TRIGGER, WINDOW_SIZE } from "./settings.ts";

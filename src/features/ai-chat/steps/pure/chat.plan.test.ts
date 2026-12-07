@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Principal } from "../../../../lib/principal.ts";
-import type { Message } from "../../../../ports/llm.ts";
+import type { ChatMessage as Message } from "../../domain.ts";
 import { messageText } from "../../pure.ts";
 import { SUMMARY_HEADING, SYSTEM_PROMPT } from "../../settings.ts";
 import { assistantMsg, makeTestPorts, messageRow, summaryRow, testSettings, toolMsg, userMsg } from "../../testing.ts";

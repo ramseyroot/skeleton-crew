@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { Message } from "../../ports/llm.ts";
+import type { ChatMessage as Message } from "./domain.ts";
 import type { StoredRow } from "./domain.ts";
 import { SUMMARY_HEADING, SYSTEM_PROMPT } from "./settings.ts";
 import {

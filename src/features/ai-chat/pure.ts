@@ -1,6 +1,6 @@
 // Pure helpers of the ai-chat feature: no I/O, no ports. The steps call them.
 
-import type { Message } from "../../ports/llm.ts";
+import type { ChatMessage as Message } from "./domain.ts";
 import { parseMessage, parseSummary } from "./domain.ts";
 import type { StoredRow } from "./domain.ts";
 import { SUMMARY_HEADING, SYSTEM_PROMPT } from "./settings.ts";

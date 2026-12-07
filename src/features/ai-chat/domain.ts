@@ -4,7 +4,6 @@ import { z } from "zod";
 import { err, makeError, ok } from "../../lib/result.ts";
 import type { Result } from "../../lib/result.ts";
 import type { CollectionDef, DbReader, DbRecord } from "../../ports/database.ts";
-import type { Message } from "../../ports/llm.ts";
 
 // ---- stored data ---------------------------------------------------------------------------------------------
 
@@ -70,6 +69,8 @@ export const MessageSchema = z.discriminatedUnion("role", [
   z.object({ role: z.literal("assistant"), parts: z.array(TextPartSchema), toolCalls: z.array(ToolCallSchema).optional() }),
   z.object({ role: z.literal("tool"), results: z.array(ToolResultSchema).min(1) }),
 ]);
+
+export type ChatMessage = z.infer<typeof MessageSchema>;
 
 /** A stored row, as the steps pass it on. */
 export const StoredRowSchema = z.object({
@@ -259,10 +260,10 @@ export async function loadRows(reader: DbReader, conversationId: string): Promis
 }
 
 /** The stored text of a message, back to a `Message`. `null` when it is not one. */
-export function parseMessage(content: string): Message | null {
+export function parseMessage(content: string): ChatMessage | null {
   try {
     const parsed = MessageSchema.safeParse(JSON.parse(content));
-    return parsed.success ? (parsed.data as Message) : null;
+    return parsed.success ? parsed.data : null;
   } catch {
     return null;
   }

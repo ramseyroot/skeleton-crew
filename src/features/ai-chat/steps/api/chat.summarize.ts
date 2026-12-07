@@ -1,6 +1,6 @@
 import { ok } from "../../../../lib/result.ts";
 import { defineStep } from "../../../../lib/step.ts";
-import type { Message } from "../../../../ports/llm.ts";
+import type { ChatMessage as Message } from "../../domain.ts";
 import { PlannedSchema, SummarizedSchema } from "../../domain.ts";
 import { messageText } from "../../pure.ts";
 import { SUMMARY_INSTRUCTION, SUMMARY_MAX_OUTPUT_TOKENS } from "../../settings.ts";

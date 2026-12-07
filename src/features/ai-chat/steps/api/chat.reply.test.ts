@@ -4,7 +4,7 @@ import { createCannedLlm } from "../../../../adapters/llm/canned/index.ts";
 import type { CannedRule } from "../../../../adapters/llm/canned/index.ts";
 import { limitAbilities } from "../../../../adapters/llm/abilities.ts";
 import type { Principal } from "../../../../lib/principal.ts";
-import type { Message } from "../../../../ports/llm.ts";
+import type { ChatMessage as Message } from "../../domain.ts";
 import { SYSTEM_PROMPT } from "../../settings.ts";
 import { assistantMsg, makeTestPorts, spyLlm, userMsg } from "../../testing.ts";
 import { replyChat } from "./chat.reply.ts";

@@ -27,7 +27,7 @@ All tasks run one at a time, in order, by the main agent. Each task runs only it
   - Mode: sequential
   - Writes: src/adapters/llm/gemini/index.ts, src/adapters/llm/gemini/map.ts, src/adapters/llm/gemini/errors.ts, src/adapters/llm/gemini/gemini.test.ts, src/adapters/llm/gemini/fixtures/**
   - Notes: `generateContent`, `responseSchema`, `functionCall` parts. The key goes in a header, not the URL. Test: `node --test src/adapters/llm/gemini/gemini.test.ts`. Requirements as task 3.
-- [ ] 6. Add runToolCall
+- [x] 6. Add runToolCall
   - Mode: sequential
   - Writes: src/lib/tool-call.ts, src/lib/tool-call.test.ts
   - Notes: the five checks in order, then `run`. Imports no step and no adapter. Test: `node --test src/lib/tool-call.test.ts`. Requirement 4.

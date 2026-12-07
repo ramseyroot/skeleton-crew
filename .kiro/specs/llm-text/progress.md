@@ -20,3 +20,5 @@ Append-only. Format and resume procedure: `docs/change-process.md`, section 7.
 | 2026-12-07 16:05 | 4 | done | this | src/adapters/llm/openai/** | Task 5: gemini adapter |
 | 2026-12-07 16:06 | 5 | started | | | Write the gemini adapter, fixtures and test |
 | 2026-12-07 16:20 | 5 | done | this | src/adapters/llm/gemini/** | Task 6: runToolCall |
+| 2026-12-07 16:21 | 6 | started | | | Write runToolCall and its test |
+| 2026-12-07 16:30 | 6 | done | this | src/lib/tool-call.ts, src/lib/tool-call.test.ts | Task 7: wiring |

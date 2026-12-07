@@ -185,6 +185,48 @@ test("llm: a real adapter in prod needs LLM_MODEL and LLM_API_KEY, reaches its h
   assert.match(noHost.join(), /llm adapter "anthropic" reaches api\.anthropic\.com, which profile prod does not allow/);
 });
 
+test("llm abilities: by default a plain call works and chat, media and tools are refused before any call", async () => {
+  const r = compose({ env: { APP_ENV: "local" }, profiles: set });
+  assert.equal(r.ok, true, JSON.stringify(r));
+  if (!r.ok) return;
+  const { llm } = r.value.ports;
+  assert.equal((await llm.complete({ prompt: "hi", maxOutputTokens: 10 })).ok, true);
+  const chat = await llm.complete({ messages: [{ role: "user", parts: [{ kind: "text", text: "hi" }] }], maxOutputTokens: 10 });
+  assert.deepEqual(!chat.ok && [chat.error.kind, chat.error.message], ["forbidden", 'the "chat" ability is off for this app']);
+  const image = await llm.generateImage({ prompt: "a cat" });
+  assert.equal(!image.ok && image.error.kind, "forbidden");
+});
+
+test("llm abilities: a profile that turns abilities on gets them", async () => {
+  const local = { ...testLocal, llm: { abilities: ["text", "json", "chat", "mediaIn", "mediaOut"] } };
+  const r = compose({ env: { APP_ENV: "local" }, profiles: { ...set, local } });
+  assert.equal(r.ok, true, JSON.stringify(r));
+  if (!r.ok) return;
+  const { llm } = r.value.ports;
+  const chat = await llm.complete({ messages: [{ role: "user", parts: [{ kind: "text", text: "hi" }] }], maxOutputTokens: 10 });
+  assert.equal(chat.ok, true);
+  assert.equal((await llm.generateImage({ prompt: "a cat" })).ok, true);
+});
+
+test("llm abilities: mediaOut with an adapter that makes no images stops startup, and so does a missing image model", () => {
+  const prodWith = (llm: string, abilities: string[], hosts: string[]) => ({ ...profiles.prod, adapters: { ...profiles.prod.adapters, llm }, llm: { abilities }, allowedHosts: ["api.paystack.co", ...hosts] });
+  const env = { APP_ENV: "prod", DATABASE_PATH: join(tmp, "ab-prod.db"), STORAGE_PATH: join(tmp, "ab-prod-files"), PAYSTACK_SECRET_KEY: "k", LLM_MODEL: "m", LLM_API_KEY: "key" };
+  const anthropic = problemsOf(compose({ env: { ...env, LLM_IMAGE_MODEL: "img" }, profiles: { ...set, prod: prodWith("anthropic", ["text", "json", "mediaOut"], ["api.anthropic.com"]) } })).join();
+  assert.match(anthropic, /turns on mediaOut, but the anthropic adapter makes no images/);
+  assert.doesNotMatch(anthropic, /LLM_IMAGE_MODEL is not set/);
+  const noModel = problemsOf(compose({ env, profiles: { ...set, prod: prodWith("openai", ["text", "json", "mediaOut"], ["api.openai.com"]) } })).join();
+  assert.match(noModel, /turns on mediaOut, but the openai adapter makes no images \(LLM_IMAGE_MODEL is not set\)/);
+  const fine = compose({ env: { ...env, LLM_IMAGE_MODEL: "img" }, profiles: { ...set, prod: prodWith("openai", ["text", "json", "mediaOut"], ["api.openai.com"]) } });
+  assert.equal(fine.ok, true, JSON.stringify(fine));
+  if (fine.ok) assert.deepEqual(fine.value.ports.llm.produces, ["text", "image"]);
+});
+
+test("llm abilities: the key never appears in an ability problem", () => {
+  const prod = { ...profiles.prod, adapters: { ...profiles.prod.adapters, llm: "anthropic" }, llm: { abilities: ["text", "mediaOut"] }, allowedHosts: ["api.paystack.co", "api.anthropic.com"] };
+  const env = { APP_ENV: "prod", DATABASE_PATH: join(tmp, "ab2-prod.db"), STORAGE_PATH: join(tmp, "ab2-prod-files"), PAYSTACK_SECRET_KEY: "k", LLM_MODEL: "m", LLM_API_KEY: "sk-secret-key" };
+  assert.doesNotMatch(problemsOf(compose({ env, profiles: { ...set, prod } })).join(), /sk-secret-key/);
+});
+
 test("llm: the missing-setting problems never contain the key", () => {
   const prod = { ...profiles.prod, adapters: { ...profiles.prod.adapters, llm: "gemini" }, allowedHosts: ["api.paystack.co", "generativelanguage.googleapis.com"] };
   const env = { APP_ENV: "prod", DATABASE_PATH: join(tmp, "llm-gem.db"), STORAGE_PATH: join(tmp, "llm-gem-files"), PAYSTACK_SECRET_KEY: "k", LLM_API_KEY: "AIza-secret", LLM_MODEL: "bad model/name" };

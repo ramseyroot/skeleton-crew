@@ -43,7 +43,7 @@ All tasks run one at a time, in order, by the main agent. Each task runs only it
   - Mode: sequential
   - Writes: src/adapters/llm/contract.test.ts, src/adapters/llm/canned/canned.contract.test.ts, src/adapters/llm/anthropic/anthropic.contract.test.ts, src/adapters/llm/openai/openai.contract.test.ts, src/adapters/llm/gemini/gemini.contract.test.ts
   - Notes: new scenarios and cases for every new ability, run on all four adapters. Test: `node --test` on the five files. Requirement 7.1.
-- [ ] 10. Wire abilities and the image model into the config
+- [x] 10. Wire abilities and the image model into the config
   - Mode: sequential
   - Writes: src/config/registry.ts, src/config/profiles.ts, src/config/compose.ts, src/config/profiles.test.ts, src/config/compose.test.ts, src/test-utils/ports.ts, tests/lib/step.test.ts, tests/lib/strip.test.ts
   - Notes: the two `tests/lib` files only if the types need it. Test: `node --test src/config/profiles.test.ts src/config/compose.test.ts`. Then `tsc --noEmit` must be fully green, and the conformance rules must pass. Requirements 11.2, 11.5, 11.6.

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { crossProfileProblems, profileSchema, profiles } from "./profiles.ts";
+import { ABILITIES } from "../ports/llm.ts";
+import { LLM_ABILITIES, crossProfileProblems, profileSchema, profiles } from "./profiles.ts";
 import type { Profile } from "./profiles.ts";
 
 const parsed = (name: keyof typeof profiles): Profile => profileSchema.parse(profiles[name]);
@@ -124,4 +125,19 @@ test("llm: local, dev and prod ship with the canned adapter, and only prod may n
     }
   }
   assert.equal(profileSchema.safeParse({ ...profiles.local, adapters: { ...profiles.local.adapters, llm: "other" } }).success, false);
+});
+
+test("llm abilities: the list matches the port, the default is text and json, and each profile may choose", () => {
+  assert.deepEqual([...LLM_ABILITIES], [...ABILITIES]);
+  for (const name of ["local", "dev", "prod"] as const) assert.deepEqual(parsed(name).llm.abilities, ["text", "json"]);
+  const { llm: _llm, ...without } = profiles.local;
+  const defaulted = profileSchema.safeParse(without);
+  assert.deepEqual(defaulted.success && defaulted.data.llm.abilities, ["text", "json"]);
+  const chosen = profileSchema.safeParse({ ...profiles.local, llm: { abilities: ["text", "json", "chat", "mediaIn"] } });
+  assert.deepEqual(chosen.success && chosen.data.llm.abilities, ["text", "json", "chat", "mediaIn"]);
+});
+
+test("llm abilities: an unknown ability and an unknown field are refused", () => {
+  assert.equal(profileSchema.safeParse({ ...profiles.local, llm: { abilities: ["text", "teleport"] } }).success, false);
+  assert.equal(profileSchema.safeParse({ ...profiles.local, llm: { abilities: ["text"], extra: 1 } }).success, false);
 });

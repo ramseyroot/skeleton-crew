@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { z } from "zod";
 import { MAX_FILE_BYTES, MAX_IMAGE_BYTES, defineTool } from "../../ports/llm.ts";
-import type { Llm } from "../../ports/llm.ts";
+import type { Llm, Message } from "../../ports/llm.ts";
 import { limitAbilities } from "./abilities.ts";
 
 export type FailKind = "unauthorized" | "rate_limited" | "upstream" | "validation" | "network";
@@ -34,7 +34,7 @@ const RETRYABLE: Record<FailKind, boolean> = { unauthorized: false, rate_limited
 const text = { kind: "text", text: "What is this?" } as const;
 const image = { kind: "image", mimeType: "image/png", data: new Uint8Array([1, 2, 3]) } as const;
 const pdf = { kind: "file", mimeType: "application/pdf", data: new Uint8Array([4, 5, 6]), name: "SECRET-NAME.pdf" } as const;
-const userText = (t: string) => ({ role: "user", parts: [{ kind: "text", text: t }] }) as const;
+const userText = (t: string): Message => ({ role: "user", parts: [{ kind: "text", text: t }] });
 
 export function runLlmContract(name: string, make: MakeLlm): void {
   test(`${name}: has the adapter name, accepts text and says what it produces`, () => {

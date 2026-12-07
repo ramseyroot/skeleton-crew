@@ -67,7 +67,7 @@ All tasks run one at a time, in order, by the main agent. Every file is new exce
   - Mode: sequential
   - Writes: docs/generated/catalog.md, docs/generated/catalog.json, src/features/ai-chat/loop.test.ts
   - Notes: run `pnpm conformance --write-catalog`. The loop test is the documented loop with a stub tool strip, `runToolCall`, a confirmation that waits, and the 5-round stop. Test: `node --test src/features/ai-chat/loop.test.ts`, then the conformance rules in the background. Requirements 5.5, 10.2.
-- [ ] 16. Write the docs
+- [x] 16. Write the docs
   - Mode: sequential
   - Writes: docs/ai-chat.md, docs/provider-ports.md, README.md
   - Notes: how to turn it on, the `chat` ability, the memory choices, the input limit, the settings, the routes, the tools file, the loop, who can read chats, what is not included, and a note that an `enable` followed by `disable` leaves the files as they were. Run the conformance rules after, including R41 (dates). Requirements 1.6, 8.4, 10.4.

@@ -40,3 +40,5 @@ Append-only. Format and resume procedure: `docs/change-process.md`, section 7.
 | 2026-12-07 17:33 | 14 | done | this | steps/pure/chat.parseSubmit.ts, steps/db/chat.openSubmit.ts, strips/chat.submitResults.strip.ts, endpoints.ts, feature.ts, index.ts, feature.json, features.catalog.json and the tests. scripts/conformance/test/catalog-features.test.ts lists six features. tests/lib/feature.test.ts and tests/e2e/platform.test.ts need no change (they do not count features). testing.ts gained scriptedLlm | Task 15: regenerate the catalog, the loop test |
 | 2026-12-07 17:34 | 15 | started | | | Regenerate the catalog, the loop test |
 | 2026-12-07 17:45 | 15 | done | this | docs/generated/catalog.md, docs/generated/catalog.json, src/features/ai-chat/loop.test.ts. Also the times of the earlier rows in this file were corrected to the real commit times | Task 16: docs |
+| 2026-12-07 17:46 | 16 | started | | | Docs |
+| 2026-12-07 17:50 | 16 | done | this | docs/ai-chat.md (new), docs/provider-ports.md (one line), README.md (one line) | Task 17: full check |

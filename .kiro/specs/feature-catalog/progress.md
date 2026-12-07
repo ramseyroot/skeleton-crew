@@ -18,3 +18,5 @@ Append-only. Format and resume procedure: `docs/change-process.md`, section 7.
 | 2026-12-07 14:12 | 3 | done | this | scripts/conformance/rules/R46-feature-catalog-matches.ts, scripts/conformance/rules/index.ts, scripts/conformance/test/fixtures/R46/** | Task 4: docs. meta.test fails until the R46 doc section exists |
 | 2026-12-07 14:13 | 4 | started | | | Edit README.md and docs/conformance-rules.md
 | 2026-12-07 14:16 | 4 | done | this | README.md, docs/conformance-rules.md | Task 5: full check |
+| 2026-12-07 14:17 | 5 | started | | | Run pnpm check once
+| 2026-12-07 14:40 | 5 | done | this | .kiro/specs/feature-catalog/progress.md, scripts/conformance/test/check.test.ts | User reviews, then the change plan is set to done |

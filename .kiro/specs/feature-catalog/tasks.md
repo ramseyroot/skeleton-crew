@@ -23,7 +23,7 @@ All tasks run one at a time, in order, by the main agent. Tasks 1 to 3 run only 
   - Mode: sequential
   - Writes: README.md, docs/conformance-rules.md
   - Notes: README paragraph, Lego limits row, R46 entry in the format of R45. Requirements 5.1 to 5.3.
-- [ ] 5. Run the full check and finish
+- [x] 5. Run the full check and finish
   - Mode: sequential
   - Writes: .kiro/specs/feature-catalog/progress.md
   - Notes: run `pnpm check` once. Fix any failure. Set the change plan to `done` in its own commit after the user reviews.

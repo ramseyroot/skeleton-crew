@@ -51,6 +51,7 @@ test("affected strip tests from an active committed plan run, and fail when test
       "src/features/demo/strips/a.strip.test.ts": "export {};\n",
       "src/features/demo/index.ts": "export const demoFeature = 1;\n",
       "src/features/demo/feature.json": JSON.stringify({ name: "demo", module: "demoFeature", routes: [] }),
+      "features.catalog.json": JSON.stringify({ features: [{ name: "demo", summary: "A feature.", ports: [], requires: [] }] }),
     },
     withChecks({ typecheck: null, test: null, testFiles: null }),
   );

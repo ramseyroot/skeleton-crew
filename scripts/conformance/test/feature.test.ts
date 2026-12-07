@@ -47,8 +47,8 @@ test("list shows each feature, its state, strips, steps and stubs", () => {
   try {
     const r = listFeatures(p.dir);
     assert.equal(r.ok, true);
-    assert.match(r.message, /shop: enabled[\s\S]*route stubs: src\/app\/shop\/page\.tsx/);
-    assert.match(r.message, /blog: enabled/);
+    assert.match(r.message, /shop: installed on[\s\S]*route stubs: src\/app\/shop\/page\.tsx/);
+    assert.match(r.message, /blog: installed on/);
     assert.match(r.message, /steps: pure\/shop\.price\.ts/);
   } finally {
     p.cleanup();
@@ -92,7 +92,7 @@ test("disable removes the stub and the list lines but keeps the folder, and enab
     const list = p.read("src/app/features.ts");
     assert.doesNotMatch(list, /shopFeature/);
     assert.match(list, /blogFeature/);
-    assert.match(listFeatures(p.dir).message, /shop: disabled/);
+    assert.match(listFeatures(p.dir).message, /shop: installed off/);
 
     p.g("add", "-A");
     p.g("commit", "-q", "-m", "disable shop");
@@ -100,7 +100,7 @@ test("disable removes the stub and the list lines but keeps the folder, and enab
     assert.equal(p.read("src/app/shop/page.tsx").trim(), STUB);
     assert.match(p.read("src/app/features.ts"), /import \{ shopFeature \} from "..\/features\/shop\/index\.ts";/);
     assert.match(p.read("src/app/features.ts"), /^\s+shopFeature,$/m);
-    assert.match(listFeatures(p.dir).message, /shop: enabled/);
+    assert.match(listFeatures(p.dir).message, /shop: installed on/);
   } finally {
     p.cleanup();
   }
@@ -218,6 +218,82 @@ test("the command line parses commands, --yes and --root, and prints usage other
     assert.match(runCli(["disable", "shop", "--root", p.dir], "/").message, /Nothing was changed/);
     assert.equal(runCli(["bogus"], p.dir).ok, false);
     assert.match(runCli([], p.dir).message, /Usage: pnpm feature/);
+  } finally {
+    p.cleanup();
+  }
+});
+
+// ---- catalog (feature-catalog spec) ----
+
+const catalogOf = (...entries: object[]): string => JSON.stringify({ features: entries });
+const shopEntry = { name: "shop", summary: "Sells things.", ports: ["database"], requires: [] };
+const blogEntry = { name: "blog", summary: "Posts.", ports: [], requires: ["shop"] };
+const cartEntry = { name: "cart", summary: "A basket.", ports: ["database"], requires: ["shop"] };
+
+test("list with a catalog shows installed, off and available features with their needs", () => {
+  const p = project({ "features.catalog.json": catalogOf(shopEntry, blogEntry, cartEntry) });
+  try {
+    const m = listFeatures(p.dir).message;
+    assert.match(m, /shop: installed on\n  summary: Sells things\.\n  needs: ports database\n/);
+    assert.match(m, /cart: available\n  summary: A basket\.\n  needs: ports database; features shop/);
+    assert.ok(m.indexOf("blog: installed on") < m.indexOf("cart: available"), "installed first, then available");
+    assert.doesNotMatch(m, /cart: available[\s\S]*strips:/);
+    assert.doesNotMatch(m, /catalog could not be read/);
+  } finally {
+    p.cleanup();
+  }
+});
+
+test("list shows a folder that is not in the catalog, and warns when a needed feature is off", () => {
+  const p = project({ "features.catalog.json": catalogOf(blogEntry) });
+  try {
+    assert.match(listFeatures(p.dir).message, /shop: installed on \(not in catalog\)/);
+    p.g("add", "-A");
+    p.g("commit", "-q", "-m", "catalog");
+    assert.equal(change(p.dir, "disable", "shop", true).ok, true);
+    assert.match(listFeatures(p.dir).message, /warning: blog is on but shop is installed off/);
+  } finally {
+    p.cleanup();
+  }
+});
+
+test("list falls back to the folders when the catalog cannot be read", () => {
+  const bad = project({ "features.catalog.json": "{ nope" });
+  const none = project();
+  try {
+    assert.match(listFeatures(bad.dir).message, /^catalog could not be read: .*not valid JSON\nblog: installed on/);
+    assert.match(listFeatures(none.dir).message, /catalog could not be read: .*does not exist/);
+  } finally {
+    bad.cleanup();
+    none.cleanup();
+  }
+});
+
+test("list changes no file, and a pruned feature shows as available while the catalog stays the same", () => {
+  const p = project({ "features.catalog.json": catalogOf(shopEntry, blogEntry) });
+  try {
+    assert.equal(p.g("status", "--porcelain").stdout.trim(), "");
+    listFeatures(p.dir);
+    assert.equal(p.g("status", "--porcelain").stdout.trim(), "");
+    const catalogBefore = p.read("features.catalog.json");
+    assert.equal(change(p.dir, "disable", "blog", true).ok, true);
+    p.g("add", "-A");
+    p.g("commit", "-q", "-m", "off");
+    assert.equal(change(p.dir, "prune", "blog", true).ok, true);
+    assert.match(listFeatures(p.dir).message, /blog: available/);
+    assert.equal(p.read("features.catalog.json"), catalogBefore);
+  } finally {
+    p.cleanup();
+  }
+});
+
+test("show on an available feature prints its catalog entry, and an unknown name still fails", () => {
+  const p = project({ "features.catalog.json": catalogOf(shopEntry, cartEntry) });
+  try {
+    const r = showFeature(p.dir, "cart");
+    assert.equal(r.ok, true);
+    assert.match(r.message, /feature cart: available[\s\S]*summary: A basket\.[\s\S]*not installed: no folder in src\/features\//);
+    assert.equal(showFeature(p.dir, "nope").ok, false);
   } finally {
     p.cleanup();
   }

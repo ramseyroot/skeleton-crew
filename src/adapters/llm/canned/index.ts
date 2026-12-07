@@ -53,6 +53,7 @@ export function createCannedLlm(rules: readonly CannedRule[], options: { model?:
 
     async completeJson(input, schema) {
       try {
+        if (input.tools && input.tools.length > 0) return err(portError("validation", NAME, "completeJson does not take tools"));
         const picked = pick(input);
         if (!picked.ok) return picked;
         const value = parseJsonReply("canned", picked.value.text, schema);

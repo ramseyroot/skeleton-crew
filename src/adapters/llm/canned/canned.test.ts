@@ -62,3 +62,9 @@ test("canned: token counts are stable and the error map has no rules", async () 
   assert.deepEqual(r.ok && r.value.usage, { inputTokens: 2, outputTokens: 2, droppedToolCalls: 0 });
   assert.equal(errorMap.rules.length, 0);
 });
+
+test("canned: completeJson does not take tools", async () => {
+  const llm = createCannedLlm([{ match: "x", json: { blocks: [] } }]);
+  const r = await llm.completeJson({ ...base, prompt: "x", tools: [lookUp] }, Reply);
+  assert.equal(!r.ok && r.error.kind, "validation");
+});

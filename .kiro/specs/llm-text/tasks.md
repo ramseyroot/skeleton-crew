@@ -15,7 +15,7 @@ All tasks run one at a time, in order, by the main agent. Each task runs only it
   - Mode: sequential
   - Writes: src/adapters/llm/canned/index.ts, src/adapters/llm/canned/errors.ts, src/adapters/llm/canned/canned.test.ts
   - Notes: rules map a prompt match to text, JSON or tool calls, and can fail with a chosen kind. Test: `node --test src/adapters/llm/canned/canned.test.ts`. Requirements 5.1, 5.2.
-- [ ] 3. Add the anthropic adapter
+- [x] 3. Add the anthropic adapter
   - Mode: sequential
   - Writes: src/adapters/llm/anthropic/index.ts, src/adapters/llm/anthropic/map.ts, src/adapters/llm/anthropic/errors.ts, src/adapters/llm/anthropic/anthropic.test.ts, src/adapters/llm/anthropic/fixtures/**
   - Notes: Messages API, forced `reply` tool for JSON, `tool_use` blocks, error table with one test per row. Saved responses only. Test: `node --test src/adapters/llm/anthropic/anthropic.test.ts`. Requirements 2, 3, 5.3 to 5.7, 6.

@@ -8,6 +8,7 @@
 //   `validation` error.
 // - A reply that is not JSON, or does not pass the schema, is an `upstream` error that is not retryable and whose
 //   message starts with `invalid_output:`. The message never holds reply text.
+// - `completeJson` does not take tools: it returns a validation error when `tools` is given.
 // - Tools are offered by name. The model may answer with tool calls: `{ name, input }`. A call for a name that was not
 //   offered is dropped and counted in `usage.droppedToolCalls`. Running a call is `runToolCall` (src/lib/tool-call.ts).
 // - There is no retry in an adapter. The caller decides.

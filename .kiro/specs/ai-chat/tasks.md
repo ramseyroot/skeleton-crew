@@ -27,7 +27,7 @@ All tasks run one at a time, in order, by the main agent. Every file is new exce
   - Mode: sequential
   - Writes: src/features/ai-chat/steps/db/chat.saveSummary.ts, src/features/ai-chat/steps/db/chat.saveSummary.test.ts
   - Notes: create the summary row with the summary slot, a `conflict` is not an error. Test on `memory` and `sqlite`: `node --test src/features/ai-chat/steps/db/chat.saveSummary.test.ts`. Requirements 2.7, 11.9.
-- [ ] 6. Add the shared step api.chat.reply
+- [x] 6. Add the shared step api.chat.reply
   - Mode: sequential
   - Writes: src/features/ai-chat/steps/api/chat.reply.ts, src/features/ai-chat/steps/api/chat.reply.test.ts
   - Notes: one `complete` call with `chatTools`, `maxOutputTokens` 800, port errors pass through. Test: `node --test src/features/ai-chat/steps/api/chat.reply.test.ts`. Requirements 4.3, 4.5, 4.6, 5.2.

@@ -27,7 +27,7 @@ All tasks run one at a time, in order, by the main agent. Each task runs only it
   - Mode: sequential
   - Writes: src/adapters/llm/anthropic/map.ts, src/adapters/llm/anthropic/index.ts, src/adapters/llm/anthropic/anthropic.test.ts, src/adapters/llm/anthropic/anthropic.media.test.ts, src/adapters/llm/anthropic/fixtures/**
   - Notes: `image` and `document` blocks, `tool_result` blocks, `generateImage` returns `forbidden`. A test compares the body of a `prompt` call with the body from before this spec. Test: `node --test src/adapters/llm/anthropic/anthropic.test.ts src/adapters/llm/anthropic/anthropic.media.test.ts`. Requirements 3, 4.1, 4.5, 9.3, 10.2.
-- [ ] 6. Update the openai adapter and add image output
+- [x] 6. Update the openai adapter and add image output
   - Mode: sequential
   - Writes: src/adapters/llm/openai/map.ts, src/adapters/llm/openai/index.ts, src/adapters/llm/openai/openai.test.ts, src/adapters/llm/openai/openai.media.test.ts, src/adapters/llm/openai/fixtures/**
   - Notes: `image_url` and `file` parts, `tool` messages, `/v1/images/generations` with `imageModel`. Same body check for a `prompt` call. Test: `node --test src/adapters/llm/openai/openai.test.ts src/adapters/llm/openai/openai.media.test.ts`. Requirements 3, 4.2, 4.5, 9.3, 10.

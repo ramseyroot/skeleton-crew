@@ -58,7 +58,7 @@ test("openai: complete sends the key as a bearer header and reads text and token
 test("openai: tool calls come back as data, and unoffered or unreadable calls are dropped and counted", async () => {
   const { llm, calls } = make([{ status: 200, body: fixture("tool-calls.json") }]);
   const r = await llm.complete({ ...base, prompt: "find rice", tools: [lookUp] });
-  assert.deepEqual(r.ok && r.value.toolCalls, [{ name: "look_up", input: { q: "rice" } }]);
+  assert.deepEqual(r.ok && r.value.toolCalls, [{ id: "call_01", name: "look_up", input: { q: "rice" } }]);
   assert.equal(r.ok && r.value.usage.droppedToolCalls, 2);
   const sent = calls[0]?.body.tools as Array<{ type: string; function: { name: string; parameters: { type: string } } }>;
   assert.deepEqual([sent[0]?.type, sent[0]?.function.name, sent[0]?.function.parameters.type], ["function", "look_up", "object"]);

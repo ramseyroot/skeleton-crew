@@ -174,6 +174,15 @@ export function textOf(messages: readonly Message[]): string {
   return texts.join("\n");
 }
 
+/** Bytes from base64 text, or null when the text is not base64. Used for images a provider returns. */
+export function fromBase64(text: string): Uint8Array | null {
+  try {
+    return Uint8Array.from(atob(text), (c) => c.charCodeAt(0));
+  } catch {
+    return null;
+  }
+}
+
 /** Gives `call_<n>` to a call with no id (Gemini sends none), and keeps every id in the reply unique. */
 export function ensureCallIds<T extends { id?: string }>(calls: readonly T[]): (T & { id: string })[] {
   const seen = new Set<string>();

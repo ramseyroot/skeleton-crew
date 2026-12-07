@@ -30,3 +30,5 @@ Append-only. Format and resume procedure: `docs/change-process.md`, section 7.
 | 2026-12-07 19:10 | 9 | done | this | src/adapters/llm/contract.test.ts and the four <adapter>.contract.test.ts files | Task 10: config wiring |
 | 2026-12-07 19:11 | 10 | started | | | Wire abilities and the image model into the config |
 | 2026-12-07 19:50 | 10 | done | this | src/config/registry.ts, profiles.ts, compose.ts, profiles.test.ts, compose.test.ts. Also a touch-up of src/adapters/llm/contract.test.ts (a type). src/test-utils/ports.ts and tests/lib need no change. tsc green, conformance rules pass. Note: profiles.ts lists the abilities itself (LLM_ABILITIES) because R23 loads that file with only zod, and a test checks it matches the port | Task 11: docs |
+| 2026-12-07 19:51 | 11 | started | | | Update the docs |
+| 2026-12-07 20:10 | 11 | done | this | docs/provider-ports.md, README.md, docs/app-parts-checklist.md, docs/app-coverage.template.md (a note under the intro, the row 55 title is unchanged so R28 is unaffected). Conformance rules pass | Task 12: full check |

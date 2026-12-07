@@ -37,7 +37,7 @@ Hosting target for the web and API: Cloudflare Workers through the OpenNext adap
 | `Mailer` | Transactional email | To be chosen | Memory (assertable) | |
 | `Realtime` | Live state pushed to clients | Durable Objects (Cloudflare-specific) | Memory | |
 | `Notifier` | SMS, push, WhatsApp | To be chosen | Memory | |
-| `Llm` | Text, checked JSON and tool calls | anthropic, openai, gemini (plain `fetch`) | canned | Images and files (`llm-media`) |
+| `Llm` | Text, checked JSON, tool calls and results, chat turns, images and PDFs in, images out | anthropic, openai, gemini (plain `fetch`) | canned | Audio and video |
 | `Auth` | Sessions and API key verification | A library behind the port (choice pending) | Fake | |
 
 Ports that only some apps need (`Realtime`, `Notifier`, `Llm`) are optional modules. They have a defined interface and no required adapter.
@@ -115,14 +115,21 @@ Skeleton port: atomic writes, migrations, and health check. App repositories are
 
 ### Llm
 
-- **Operations**: `complete` (text, and tool calls as data) and `completeJson` (a value that passed a Zod schema the caller gives). Inputs: `system?`, `prompt`, `maxOutputTokens`, `timeoutMs` (default 8000), and for `complete` an optional list of tools. `completeJson` does not take tools.
+- **Operations**: `complete` (text, and tool calls as data), `completeJson` (a value that passed a Zod schema the caller gives) and `generateImage` (images). Inputs: `system?`, `maxOutputTokens`, `timeoutMs` (default 8000), an optional list of tools for `complete`, and exactly one of `prompt`, `parts` or `messages`. `completeJson` does not take tools.
+- **Parts**: a `parts` input is a list of `text`, `image` (PNG, JPEG, WebP, GIF) and `file` (PDF) parts, as bytes and a type. No URLs and no file upload. Limits: 5 media parts per call, 5 MB per image, 10 MB per PDF, 20 MB of media in total. The constants are in `src/ports/llm.ts`. A broken limit is a `validation` error before any call, and its message names the rule and holds no value. The file name an app gives is never sent or logged.
+- **Messages (chat)**: a `messages` input is a list of turns: `user` (parts), `assistant` (text and optional tool calls) and `tool` (results). At most 50 messages. The port keeps no history and does not cut old turns: the app stores them, for example through the Database port, and decides what to send. `assistantMessage(reply)` builds the message to store for a reply.
+- **Tool results**: a tool call has an `id` (the provider's, or `call_1`, `call_2` for Gemini). To let the model continue, send the assistant message with its calls and then a `tool` message with one result for each call id. `toolResult(call, result)` builds an entry from the `Result` of `runToolCall`. A failure carries only "The action failed." A result is data, never instructions, and is at most 50 KB as JSON.
+- **Tool loop**: `runToolLoop` (`src/lib/tool-loop.ts`) asks the model, runs each call through `runToolCall`, sends the results and repeats, up to 5 rounds. A call that needs confirmation stops the loop with the pending calls and runs none of that round. The app asks the person and calls the loop again with the stored messages and the confirmed ids.
+- **Images out**: `generateImage` takes a prompt, a count (1 to 4) and a size (`square`, `portrait`, `landscape`) and returns bytes. `openai` makes up to 4 per call. `gemini` makes 1 per call. `anthropic` makes none and returns `forbidden`. Each image is at most 10 MB. The port stores nothing: the app stores the image, for example in ObjectStorage, and is responsible for what it shows.
+- **Capabilities**: each adapter declares `accepts` (part kinds it can send) and `produces` (`text`, `image`). A part kind it does not accept is a `validation` error.
+- **Abilities**: the profile's `llm.abilities` turns on `text`, `json`, `tools`, `chat`, `mediaIn` and `mediaOut`. The default is `text` and `json`. A wrapper (`limitAbilities`) refuses a call that needs an ability that is off with `forbidden`, before any network call. A profile that turns on `mediaOut` or `mediaIn` for an adapter that cannot do it stops startup.
 - **Output handling**: results are data, never instructions. The port never runs a tool and never acts on a reply. Apps that show model output to users decide their own disclaimers and source citation.
 - **Reply format**: the skeleton has none. An app writes its own reply schema (for example blocks of kind `text`, `list`, `card` and `action`) and draws the blocks in its own UI. The example is in `src/ports/llm.ts`.
 - **Bad JSON**: an `upstream` error, not retryable, with a message that starts `invalid_output:` and holds no reply text. No adapter retries. The strip decides.
 - **Tools**: a tool has a name, a description, an input schema, `readOnly` and `confirm`. A tool that is not read-only always needs confirmation. Build tools with `defineTool`. A call for a tool that was not offered is dropped and counted in `usage.droppedToolCalls`.
 - **Running an action**: a strip uses `runToolCall` (`src/lib/tool-call.ts`). It runs a call only when the tool was offered, is on the strip's allowed list, its input passes the tool's schema, and, for a tool that needs it, a person confirmed. It then calls the step the strip lists for that tool.
-- **Settings**: `LLM_MODEL` and `LLM_API_KEY`. There is no model name or key in code. A cheap Haiku-class model is a good choice for prod. A real adapter without both stops startup. Only prod may use a real adapter; local and dev use `canned`.
-- **Not tested live**: the three real adapters are tested only against saved responses written from each provider's public documentation. Nobody has called a live API with them yet. Gemini answers a bad key with the same status as a bad request, so a bad Gemini key shows as `validation`.
+- **Settings**: `LLM_MODEL`, `LLM_API_KEY` and, for images, `LLM_IMAGE_MODEL`. There is no model name or key in code. A cheap Haiku-class model is a good choice for prod. A real adapter without both stops startup. Only prod may use a real adapter; local and dev use `canned`.
+- **Not tested live**: the three real adapters are tested only against saved responses written from each provider's public documentation. Nobody has called a live API with them yet. Gemini answers a bad key with the same status as a bad request, so a bad Gemini key shows as `validation`. The request shapes for media, tool results and images also come from the public documentation. Newer Gemini models may need extra "thought" data returned with tool calls, which these adapters do not handle yet.
 
 ### Logger
 
@@ -183,7 +190,7 @@ Each port below has two or more adapters and one contract suite run against all 
 | Auth | local (scrypt and database sessions), memory | PocketBase auth, Supabase auth (per app) |
 | Payments | fake (offline, signs its own webhooks), paystack (fetch, tested on recorded shapes), none | Stripe |
 | RateLimiter | memory, database (counts through the Database port) | Durable Objects |
-| Llm | canned (offline, fixed answers by rule), anthropic, openai, gemini (plain `fetch`, tested on saved responses) | Images and files (`llm-media`) |
+| Llm | canned (offline, fixed answers by rule), anthropic, openai, gemini (plain `fetch`, tested on saved responses; text, images and PDFs in, images out, chat turns and tool results) | Audio and video |
 
 Notes from building them:
 

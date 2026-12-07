@@ -47,7 +47,7 @@ All tasks run one at a time, in order, by the main agent. Each task runs only it
   - Mode: sequential
   - Writes: src/config/registry.ts, src/config/profiles.ts, src/config/compose.ts, src/config/profiles.test.ts, src/config/compose.test.ts, src/test-utils/ports.ts, tests/lib/step.test.ts, tests/lib/strip.test.ts
   - Notes: the two `tests/lib` files only if the types need it. Test: `node --test src/config/profiles.test.ts src/config/compose.test.ts`. Then `tsc --noEmit` must be fully green, and the conformance rules must pass. Requirements 11.2, 11.5, 11.6.
-- [ ] 11. Update the docs
+- [x] 11. Update the docs
   - Mode: sequential
   - Writes: docs/provider-ports.md, README.md, docs/app-parts-checklist.md, docs/app-coverage.template.md
   - Notes: run the conformance rules after, including R28 and R41 (dates). Requirements 7.3, 7.4, 11.4.

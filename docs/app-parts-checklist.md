@@ -1,6 +1,6 @@
 ---
 created: 2026-11-23
-updated: 2026-11-24
+updated: 2026-12-07
 ---
 
 # App Parts Checklist (Draft v0.2)
@@ -101,7 +101,12 @@ Steps never call `console` directly. The logger is a port, like the other provid
 52. **Source terms and licensing.** Check each source's terms and license before collecting or redistributing its content, especially for a paid API. Public availability does not mean commercial reuse is allowed. Record the decision per source.
 53. **Provenance and freshness.** Each record keeps its source, source URL, fetch time, and license note. The API returns them.
 54. **Search and indexing.** Fuzzy name search, synonyms and alternate names, ranking.
-55. **AI features and output safeguards.** An `Llm` port, answers grounded in stored records with the source shown, disclaimers where wrong answers could cause harm, and logging of prompts and outputs under the privacy rules.
+55. **AI features and output safeguards.** An `Llm` port, answers grounded in stored records with the source shown, disclaimers where wrong answers could cause harm, and logging of prompts and outputs under the privacy rules. Decide which AI abilities the app turns on. Each is set in the profile's `llm.abilities`, and a call that needs an ability that is off is refused before any network call:
+    - `text` and `json` (on by default): a prompt in, text or a value that passed the app's own reply schema out. Cheap and predictable.
+    - `tools`: the model may ask for an action. The strip runs it only if the tool is on its allowed list and the input passes. A tool that changes anything needs a person's confirmation. Cost: the model can act many times, so the strip needs a spend cap and a round limit.
+    - `chat`: earlier turns are sent with each call. The app stores the turns and decides how many to send. Cost: every call is bigger, and stored chats are private data.
+    - `mediaIn`: images and PDF files go in. Cost: much larger inputs, and the files are private data.
+    - `mediaOut`: the model makes images. Cost: the most expensive call, and the app is responsible for what it shows.
 
 ## Marketplace and location (for two-sided, logistics, or booking apps)
 

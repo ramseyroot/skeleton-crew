@@ -11,7 +11,7 @@ All tasks run one at a time, in order, by the main agent. Each task runs only it
   - Mode: sequential
   - Writes: src/ports/llm.ts, src/ports/llm.test.ts, src/adapters/llm/shared.ts, src/adapters/llm/shared.test.ts
   - Notes: input schema, `Tool`, `ToolCall`, `Llm`, `defineTool`; `withTimeout`, `toJsonSchema` (with the Gemini dialect), `logCall`, `invalidOutput`, `keepOfferedCalls`. Test: `node --test src/ports/llm.test.ts src/adapters/llm/shared.test.ts`. Requirements 1, 2.3, 3.1, 3.5, 7.2.
-- [ ] 2. Add the canned adapter
+- [x] 2. Add the canned adapter
   - Mode: sequential
   - Writes: src/adapters/llm/canned/index.ts, src/adapters/llm/canned/errors.ts, src/adapters/llm/canned/canned.test.ts
   - Notes: rules map a prompt match to text, JSON or tool calls, and can fail with a chosen kind. Test: `node --test src/adapters/llm/canned/canned.test.ts`. Requirements 5.1, 5.2.

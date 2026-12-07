@@ -23,7 +23,7 @@ All tasks run one at a time, in order, by the main agent. Each task runs only it
   - Mode: sequential
   - Writes: src/adapters/llm/openai/index.ts, src/adapters/llm/openai/map.ts, src/adapters/llm/openai/errors.ts, src/adapters/llm/openai/openai.test.ts, src/adapters/llm/openai/fixtures/**
   - Notes: Chat Completions, `response_format` JSON Schema, `tool_calls`. Test: `node --test src/adapters/llm/openai/openai.test.ts`. Requirements as task 3.
-- [ ] 5. Add the gemini adapter
+- [x] 5. Add the gemini adapter
   - Mode: sequential
   - Writes: src/adapters/llm/gemini/index.ts, src/adapters/llm/gemini/map.ts, src/adapters/llm/gemini/errors.ts, src/adapters/llm/gemini/gemini.test.ts, src/adapters/llm/gemini/fixtures/**
   - Notes: `generateContent`, `responseSchema`, `functionCall` parts. The key goes in a header, not the URL. Test: `node --test src/adapters/llm/gemini/gemini.test.ts`. Requirements as task 3.

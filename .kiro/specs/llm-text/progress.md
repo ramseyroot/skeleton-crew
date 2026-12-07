@@ -18,3 +18,5 @@ Append-only. Format and resume procedure: `docs/change-process.md`, section 7.
 | 2026-12-07 15:50 | 3 | done | this | src/adapters/llm/anthropic/**, plus a small touch-up of src/adapters/llm/canned/index.ts, canned.test.ts and src/ports/llm.ts (completeJson takes no tools) | Task 4: openai adapter |
 | 2026-12-07 15:51 | 4 | started | | | Write the openai adapter, fixtures and test |
 | 2026-12-07 16:05 | 4 | done | this | src/adapters/llm/openai/** | Task 5: gemini adapter |
+| 2026-12-07 16:06 | 5 | started | | | Write the gemini adapter, fixtures and test |
+| 2026-12-07 16:20 | 5 | done | this | src/adapters/llm/gemini/** | Task 6: runToolCall |

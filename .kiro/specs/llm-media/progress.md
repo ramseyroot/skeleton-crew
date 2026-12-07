@@ -18,3 +18,5 @@ Append-only. Format and resume procedure: `docs/change-process.md`, section 7.
 | 2026-12-07 16:30 | 3 | done | this | src/adapters/llm/abilities.ts, abilities.test.ts | Task 4: canned adapter |
 | 2026-12-07 16:31 | 4 | started | | | Update the canned adapter |
 | 2026-12-07 16:55 | 4 | done | this | src/adapters/llm/canned/index.ts, canned.test.ts | Task 5: anthropic adapter |
+| 2026-12-07 16:56 | 5 | started | | | Update the anthropic adapter |
+| 2026-12-07 17:15 | 5 | done | this | src/adapters/llm/anthropic/map.ts, index.ts, anthropic.test.ts, anthropic.media.test.ts (no new fixtures: the saved responses are reused) | Task 6: openai adapter |

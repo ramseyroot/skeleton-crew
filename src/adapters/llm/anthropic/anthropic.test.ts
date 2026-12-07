@@ -58,7 +58,7 @@ test("anthropic: complete sends the key in a header and reads text and token cou
 test("anthropic: tools are offered, calls come back as data, and a call for an unoffered tool is dropped and counted", async () => {
   const { llm, calls } = make([{ status: 200, body: fixture("tool-use.json") }]);
   const r = await llm.complete({ ...base, prompt: "find rice", tools: [lookUp] });
-  assert.deepEqual(r.ok && r.value.toolCalls, [{ name: "look_up", input: { q: "rice" } }]);
+  assert.deepEqual(r.ok && r.value.toolCalls, [{ id: "toolu_01", name: "look_up", input: { q: "rice" } }]);
   assert.equal(r.ok && r.value.usage.droppedToolCalls, 1);
   const sent = calls[0]?.body.tools as Array<{ name: string; input_schema: { type: string } }>;
   assert.deepEqual([sent[0]?.name, sent[0]?.input_schema.type], ["look_up", "object"]);

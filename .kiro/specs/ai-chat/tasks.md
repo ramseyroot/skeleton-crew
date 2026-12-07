@@ -63,7 +63,7 @@ All tasks run one at a time, in order, by the main agent. Every file is new exce
   - Mode: sequential
   - Writes: src/features/ai-chat/steps/pure/chat.parseSubmit.ts, src/features/ai-chat/steps/pure/chat.parseSubmit.test.ts, src/features/ai-chat/steps/db/chat.openSubmit.ts, src/features/ai-chat/steps/db/chat.openSubmit.test.ts, src/features/ai-chat/strips/chat.submitResults.strip.ts, src/features/ai-chat/strips/chat.submitResults.strip.test.ts, src/features/ai-chat/endpoints.ts, src/features/ai-chat/endpoints.test.ts, src/features/ai-chat/feature.ts, src/features/ai-chat/index.ts, src/features/ai-chat/feature.json, features.catalog.json, scripts/conformance/test/catalog-features.test.ts, tests/lib/feature.test.ts, tests/e2e/platform.test.ts
   - Notes: the last two files only if they count the features. Results must match the pending calls, and a round limit of 5. The route stubs are in `feature.json` and the feature ships off: it is not in `src/app/features.ts`. Test: this task's tests, then `node --test scripts/conformance/test/catalog-features.test.ts`, then `tsc --noEmit`, then `pnpm feature list` shows `ai-chat` as installed off, then the conformance rules in the background. Requirements 1, 5, 9.
-- [ ] 15. Regenerate the generated catalog and add the loop test
+- [x] 15. Regenerate the generated catalog and add the loop test
   - Mode: sequential
   - Writes: docs/generated/catalog.md, docs/generated/catalog.json, src/features/ai-chat/loop.test.ts
   - Notes: run `pnpm conformance --write-catalog`. The loop test is the documented loop with a stub tool strip, `runToolCall`, a confirmation that waits, and the 5-round stop. Test: `node --test src/features/ai-chat/loop.test.ts`, then the conformance rules in the background. Requirements 5.5, 10.2.

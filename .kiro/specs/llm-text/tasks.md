@@ -39,7 +39,7 @@ All tasks run one at a time, in order, by the main agent. Each task runs only it
   - Mode: sequential
   - Writes: src/adapters/llm/contract.test.ts
   - Notes: the same cases on all four adapters with saved responses. Test: `node --test src/adapters/llm/contract.test.ts`. Requirement 8.1, 8.2.
-- [ ] 9. Update the docs and the protected config line
+- [x] 9. Update the docs and the protected config line
   - Mode: sequential
   - Writes: docs/provider-ports.md, README.md, conformance.config.json
   - Notes: protected file. Stop and ask for the user's unlock (`touch .conformance/unlock`) before starting. Docs get the `Llm` row, the four adapters and an example reply schema. Requirement 8.3, 8.4.

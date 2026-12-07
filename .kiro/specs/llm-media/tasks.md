@@ -19,7 +19,7 @@ All tasks run one at a time, in order, by the main agent. Each task runs only it
   - Mode: sequential
   - Writes: src/adapters/llm/abilities.ts, src/adapters/llm/abilities.test.ts
   - Notes: `limitAbilities(llm, abilities)`. A missing ability gives `forbidden` before any call and never reads part data. Test: `node --test src/adapters/llm/abilities.test.ts`. Requirements 11.1, 11.3.
-- [ ] 4. Update the canned adapter
+- [x] 4. Update the canned adapter
   - Mode: sequential
   - Writes: src/adapters/llm/canned/index.ts, src/adapters/llm/canned/canned.test.ts
   - Notes: messages, `has: "image" | "file"` rules, tool call ids, image output with a 1x1 PNG, `accepts` and `produces` options, byte-based token counts. Test: `node --test src/adapters/llm/canned/canned.test.ts`. Requirement 5.

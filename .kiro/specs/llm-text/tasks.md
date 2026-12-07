@@ -35,7 +35,7 @@ All tasks run one at a time, in order, by the main agent. Each task runs only it
   - Mode: sequential
   - Writes: src/lib/step.ts, src/config/registry.ts, src/config/profiles.ts, src/config/compose.ts, src/config/profiles.test.ts, src/config/compose.test.ts, src/test-utils/ports.ts
   - Notes: `Ports` and `PortName` get `llm`; four registry entries with hosts; `llmModel` and `llmKey`; the `llm` slot; the missing-setting check. If `src/app/runtime.ts` needs a change, stop, add it to the change plan with the user's review, then edit it. After the task run `node --test src/config/profiles.test.ts src/config/compose.test.ts` and `tsc --noEmit`. Requirements 5.4, 5.5, 5.8.
-- [ ] 8. Add the contract suite
+- [x] 8. Add the contract suite
   - Mode: sequential
   - Writes: src/adapters/llm/contract.test.ts
   - Notes: the same cases on all four adapters with saved responses. Test: `node --test src/adapters/llm/contract.test.ts`. Requirement 8.1, 8.2.

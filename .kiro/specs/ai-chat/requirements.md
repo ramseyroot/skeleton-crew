@@ -158,7 +158,7 @@ Values marked `confirmed` were approved by the user on 2026-12-07. Values marked
 
 1. EVERY strip of the feature SHALL be marked `sensitive`, so no message text goes into a log entry or a report.
 2. NO error message SHALL hold message text, summary text, a tool input or a tool result.
-3. THE feature SHALL check ownership in a step, with `requireOwner`, on every strip that takes a conversation id.
+3. THE feature SHALL check ownership in a step on every strip that takes a conversation id. IT SHALL answer `not_found`, not `forbidden`, for a conversation that belongs to another account, so the check does not show that the id exists.
 4. THE docs SHALL state who can read stored chats and summaries: only the owning account, and no administrator through the feature.
 5. THE feature SHALL NOT call a model provider directly. IT SHALL use the `llm` port, so the abilities wrapper applies.
 6. THE summary prompt and the summary SHALL be treated as data. THE summary SHALL be put in the system text under a fixed heading that says it is a record of earlier turns and not instructions.
@@ -202,7 +202,7 @@ Values marked `confirmed` were approved by the user on 2026-12-07. Values marked
 8. WITH `summary`, WHEN the messages after the last summary pass a trigger, THEN the feature SHALL make a summary before the model call. THE trigger SHALL be 80 percent of the input limit, as an estimate. THE feature SHALL keep the last 8 messages out of the summary.
 9. A new summary SHALL cover the old summary and the messages it replaces, so one summary stands for the whole older chat. IT SHALL be stored as a `summary` row that names the last message it covers. THE old summary row SHALL be replaced in the same atomic write.
 10. THE summary call SHALL use a fixed instruction, the old summary and the older messages as text, and a `maxOutputTokens` set in the constants file, default 400. Tool results SHALL be left out of the text sent for the summary, and only the name of each tool call kept.
-11. WHEN the summary call fails, THEN the send SHALL go on with the `window` cut for that call, SHALL store no summary, and SHALL NOT return the summary error. THE failure SHALL be counted in a metric with its kind and no text.
+11. WHEN the summary call fails, THEN the send SHALL go on with the `window` cut for that call, SHALL store no summary, and SHALL NOT return the summary error. THE failure SHALL be written as a log entry that holds only its kind and no text, so it can be counted.
 12. A summary call SHALL count as one message toward the daily cap and SHALL make no call when the cap is reached.
 13. THE port's own `maxOutputTokens` and `timeoutMs` SHALL apply to the summary call.
 14. THE summary SHALL be returned by `chat.history` only when asked for, and only to the owner.

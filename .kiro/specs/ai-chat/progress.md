@@ -22,3 +22,5 @@ Append-only. Format and resume procedure: `docs/change-process.md`, section 7.
 | 2026-12-07 21:45 | 5 | done | this | steps/db/chat.saveSummary.ts, chat.saveSummary.test.ts. Any failed write of a summary (not only a conflict) falls back to the window input | Task 6: api.chat.reply |
 | 2026-12-07 21:50 | 6 | started | | | Shared step api.chat.reply |
 | 2026-12-07 22:00 | 6 | done | this | steps/api/chat.reply.ts, chat.reply.test.ts. A reply with no text and no tool call is an upstream error (retryable) | Task 7: db.chat.saveReply |
+| 2026-12-07 22:05 | 7 | started | | | Shared step db.chat.saveReply |
+| 2026-12-07 22:20 | 7 | done | this | steps/db/chat.saveReply.ts, chat.saveReply.test.ts. The turn it returns is `{ text, pending, model, usage }` (the design listed `toolCalls` and `pending`, which would be the same list) | Task 8: pure.chat.parsePage |

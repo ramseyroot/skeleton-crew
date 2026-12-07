@@ -7,7 +7,7 @@ updated: 2026-12-07
 
 All tasks run one at a time, in order, by the main agent. Each task runs only its own test files with `node --test`. `tsc` is red from task 1 to 6, because the `Llm` type gains members the adapters do not have yet. It is run first after task 7. The full check runs once, in task 12, in parts. Each task ends with one commit named `task(llm-media/<id>): <title>` and a row in `progress.md`. No test run starts while another is running.
 
-- [ ] 1. Extend the port
+- [x] 1. Extend the port
   - Mode: sequential
   - Writes: src/ports/llm.ts, src/ports/llm.test.ts
   - Notes: part, message, tool result and image types; the input schema with `prompt`, `parts` or `messages`, the limits and message order; `accepts`, `produces`, `generateImage`; `ToolCall` gets an `id`; `assistantMessage` and `toolResult`. If the input schema cannot keep a `prompt` call valid, stop and tell the user before task 2. Test: `node --test src/ports/llm.test.ts`. Requirements 1, 2, 3.1, 8, 9.1, 9.2, 9.4, 9.6, 10.1, 10.3.

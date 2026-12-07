@@ -19,7 +19,7 @@ All tasks run one at a time, in order, by the main agent. Every file is new exce
   - Mode: sequential
   - Writes: src/features/ai-chat/steps/pure/chat.finalInput.ts, src/features/ai-chat/steps/pure/chat.finalInput.test.ts
   - Notes: apply the input limit, the fallback to `window` after a failed summary, drop the oldest messages, refuse a last message that is too long. Test: `node --test src/features/ai-chat/steps/pure/chat.finalInput.test.ts`. Requirements 11.2 to 11.5, 11.11.
-- [ ] 4. Add the shared step api.chat.summarize
+- [x] 4. Add the shared step api.chat.summarize
   - Mode: sequential
   - Writes: src/features/ai-chat/steps/api/chat.summarize.ts, src/features/ai-chat/steps/api/chat.summarize.test.ts
   - Notes: one `complete` call, never fails the strip, logs only the error kind, tool results left out of the text. Test: `node --test src/features/ai-chat/steps/api/chat.summarize.test.ts`. Requirements 11.8 to 11.13, 8.6.

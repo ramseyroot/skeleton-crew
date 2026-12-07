@@ -1,0 +1,1 @@
+{"id":"msg_04","type":"message","role":"assistant","model":"claude-haiku-test","content":[{"type":"tool_use","id":"toolu_04","name":"reply","input":{"unexpected":true}}],"stop_reason":"tool_use","usage":{"input_tokens":25,"output_tokens":5}}

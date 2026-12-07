@@ -1,6 +1,6 @@
 ---
 created: 2026-11-23
-updated: 2026-11-24
+updated: 2026-12-07
 ---
 
 # Provider Ports (Draft v0.1)
@@ -37,7 +37,7 @@ Hosting target for the web and API: Cloudflare Workers through the OpenNext adap
 | `Mailer` | Transactional email | To be chosen | Memory (assertable) | |
 | `Realtime` | Live state pushed to clients | Durable Objects (Cloudflare-specific) | Memory | |
 | `Notifier` | SMS, push, WhatsApp | To be chosen | Memory | |
-| `Llm` | Text generation | To be chosen | Canned responses | |
+| `Llm` | Text, checked JSON and tool calls | anthropic, openai, gemini (plain `fetch`) | canned | Images and files (`llm-media`) |
 | `Auth` | Sessions and API key verification | A library behind the port (choice pending) | Fake | |
 
 Ports that only some apps need (`Realtime`, `Notifier`, `Llm`) are optional modules. They have a defined interface and no required adapter.
@@ -115,8 +115,14 @@ Skeleton port: atomic writes, migrations, and health check. App repositories are
 
 ### Llm
 
-- **Operations**: complete a prompt with optional context and return text plus the sources supplied.
-- **Output handling**: results are data, never instructions. Apps that show model output to users decide their own disclaimers and source citation.
+- **Operations**: `complete` (text, and tool calls as data) and `completeJson` (a value that passed a Zod schema the caller gives). Inputs: `system?`, `prompt`, `maxOutputTokens`, `timeoutMs` (default 8000), and for `complete` an optional list of tools. `completeJson` does not take tools.
+- **Output handling**: results are data, never instructions. The port never runs a tool and never acts on a reply. Apps that show model output to users decide their own disclaimers and source citation.
+- **Reply format**: the skeleton has none. An app writes its own reply schema (for example blocks of kind `text`, `list`, `card` and `action`) and draws the blocks in its own UI. The example is in `src/ports/llm.ts`.
+- **Bad JSON**: an `upstream` error, not retryable, with a message that starts `invalid_output:` and holds no reply text. No adapter retries. The strip decides.
+- **Tools**: a tool has a name, a description, an input schema, `readOnly` and `confirm`. A tool that is not read-only always needs confirmation. Build tools with `defineTool`. A call for a tool that was not offered is dropped and counted in `usage.droppedToolCalls`.
+- **Running an action**: a strip uses `runToolCall` (`src/lib/tool-call.ts`). It runs a call only when the tool was offered, is on the strip's allowed list, its input passes the tool's schema, and, for a tool that needs it, a person confirmed. It then calls the step the strip lists for that tool.
+- **Settings**: `LLM_MODEL` and `LLM_API_KEY`. There is no model name or key in code. A cheap Haiku-class model is a good choice for prod. A real adapter without both stops startup. Only prod may use a real adapter; local and dev use `canned`.
+- **Not tested live**: the three real adapters are tested only against saved responses written from each provider's public documentation. Nobody has called a live API with them yet. Gemini answers a bad key with the same status as a bad request, so a bad Gemini key shows as `validation`.
 
 ### Logger
 
@@ -177,6 +183,7 @@ Each port below has two or more adapters and one contract suite run against all 
 | Auth | local (scrypt and database sessions), memory | PocketBase auth, Supabase auth (per app) |
 | Payments | fake (offline, signs its own webhooks), paystack (fetch, tested on recorded shapes), none | Stripe |
 | RateLimiter | memory, database (counts through the Database port) | Durable Objects |
+| Llm | canned (offline, fixed answers by rule), anthropic, openai, gemini (plain `fetch`, tested on saved responses) | Images and files (`llm-media`) |
 
 Notes from building them:
 

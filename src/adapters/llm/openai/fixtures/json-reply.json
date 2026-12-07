@@ -1,0 +1,1 @@
+{"id":"chatcmpl-03","object":"chat.completion","model":"gpt-test-mini","choices":[{"index":0,"message":{"role":"assistant","content":"{\"blocks\":[{\"kind\":\"text\",\"text\":\"Hi\"}]}","refusal":null},"finish_reason":"stop"}],"usage":{"prompt_tokens":25,"completion_tokens":15,"total_tokens":40}}

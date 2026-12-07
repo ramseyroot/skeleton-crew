@@ -30,7 +30,7 @@ export type Composed = {
 };
 export type ComposeResult = { ok: true; value: Composed } | { ok: false; problems: string[] };
 
-const PORT_ORDER = ["clock", "logger", "ids", "database", "cache", "storage", "reporter", "metrics", "auth", "payments", "limiter"] as const;
+const PORT_ORDER = ["clock", "logger", "ids", "database", "cache", "storage", "reporter", "metrics", "auth", "payments", "limiter", "llm"] as const;
 
 export function compose(options: ComposeOptions): ComposeResult {
   const problems: string[] = [];
@@ -92,6 +92,10 @@ export function compose(options: ComposeOptions): ComposeResult {
   if (profile.adapters.payments === "paystack" && !options.env.PAYSTACK_SECRET_KEY) {
     problems.push(`profile ${selected} uses paystack, so PAYSTACK_SECRET_KEY must be set`);
   }
+  if (profile.adapters.llm !== "canned") {
+    if (!options.env.LLM_MODEL) problems.push(`profile ${selected} uses ${profile.adapters.llm}, so LLM_MODEL must be set`);
+    if (!options.env.LLM_API_KEY) problems.push(`profile ${selected} uses ${profile.adapters.llm}, so LLM_API_KEY must be set`);
+  }
   if (selected !== "local") {
     const local = all.local as { paths?: { database?: string; storage?: string } } | undefined;
     if (databasePath && databasePath === local?.paths?.database) problems.push(`profile ${selected} must not use the local database path ${databasePath}`);
@@ -108,6 +112,8 @@ export function compose(options: ComposeOptions): ComposeResult {
     databasePath: databasePath ?? "",
     storagePath: storagePath ?? "",
     paystackSecret: options.env.PAYSTACK_SECRET_KEY ?? "",
+    llmModel: options.env.LLM_MODEL ?? "",
+    llmKey: options.env.LLM_API_KEY ?? "",
   };
   try {
     const clock = reg.clock[profile.adapters.clock]!.create(settings, {});
@@ -121,8 +127,9 @@ export function compose(options: ComposeOptions): ComposeResult {
     const auth = reg.auth[profile.adapters.auth]!.create(settings, { database, clock, ids });
     const payments = reg.payments[profile.adapters.payments]!.create(settings, { clock, ids });
     const limiter = reg.limiter[profile.adapters.limiter]!.create(settings, { database, clock });
+    const llm = reg.llm[profile.adapters.llm]!.create(settings, { logger });
     const dev = profile.env !== "prod";
-    return { ok: true, value: { profile, app, dev, ports: { env: profile.env, database, cache, storage, clock, ids, logger, reporter, metrics, auth, payments, limiter } } };
+    return { ok: true, value: { profile, app, dev, ports: { env: profile.env, database, cache, storage, clock, ids, logger, reporter, metrics, auth, payments, limiter, llm } } };
   } catch (thrown) {
     return { ok: false, problems: [`could not build the adapters for profile ${selected}: ${thrown instanceof Error ? thrown.message : String(thrown)}`] };
   }

@@ -112,3 +112,16 @@ test("the shipped profiles: paystack and the database limiter in prod only, and 
   assert.deepEqual(profiles.prod.allowedHosts, ["api.paystack.co"]);
   assert.deepEqual(crossProfileProblems({ local: parsed("local"), dev: parsed("dev"), prod: parsed("prod") }), []);
 });
+
+test("llm: local, dev and prod ship with the canned adapter, and only prod may name a real provider", () => {
+  assert.deepEqual([profiles.local.adapters.llm, profiles.dev.adapters.llm, profiles.prod.adapters.llm], ["canned", "canned", "canned"]);
+  for (const llm of ["anthropic", "openai", "gemini"] as const) {
+    assert.equal(profileSchema.safeParse({ ...profiles.prod, adapters: { ...profiles.prod.adapters, llm } }).success, true, `prod ${llm}`);
+    for (const name of ["local", "dev"] as const) {
+      const r = profileSchema.safeParse({ ...profiles[name], adapters: { ...profiles[name].adapters, llm } });
+      assert.equal(r.success, false, `${name} ${llm}`);
+      assert.match(r.success ? "" : r.error.message, new RegExp(`${name} must not use ${llm}: use canned`));
+    }
+  }
+  assert.equal(profileSchema.safeParse({ ...profiles.local, adapters: { ...profiles.local.adapters, llm: "other" } }).success, false);
+});

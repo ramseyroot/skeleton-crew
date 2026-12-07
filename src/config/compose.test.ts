@@ -165,3 +165,30 @@ test("paystack reaches api.paystack.co, so a profile that does not allow that ho
   const problems = problemsOf(compose({ env: { APP_ENV: "prod", DATABASE_PATH: join(tmp, "h.db"), STORAGE_PATH: join(tmp, "h-files"), PAYSTACK_SECRET_KEY: "k" }, profiles: { ...set, prod } }));
   assert.match(problems.join(), /payments adapter "paystack" reaches api\.paystack\.co, which profile prod does not allow/);
 });
+
+test("llm: local starts with the canned adapter and needs no key", () => {
+  const r = compose({ env: { APP_ENV: "local" }, profiles: set });
+  assert.equal(r.ok, true, JSON.stringify(r));
+  if (r.ok) assert.equal(r.value.ports.llm.name, "canned");
+});
+
+test("llm: a real adapter in prod needs LLM_MODEL and LLM_API_KEY, reaches its host, and starts when both are set", () => {
+  const prod = { ...profiles.prod, adapters: { ...profiles.prod.adapters, llm: "anthropic" }, allowedHosts: ["api.paystack.co", "api.anthropic.com"] };
+  const env = { APP_ENV: "prod", DATABASE_PATH: join(tmp, "llm-prod.db"), STORAGE_PATH: join(tmp, "llm-prod-files"), PAYSTACK_SECRET_KEY: "k" };
+  const none = problemsOf(compose({ env, profiles: { ...set, prod } })).join();
+  assert.match(none, /uses anthropic, so LLM_MODEL must be set/);
+  assert.match(none, /uses anthropic, so LLM_API_KEY must be set/);
+  const ok = compose({ env: { ...env, LLM_MODEL: "claude-haiku-test", LLM_API_KEY: "sk-ant-x" }, profiles: { ...set, prod } });
+  assert.equal(ok.ok, true, JSON.stringify(ok));
+  if (ok.ok) assert.equal(ok.value.ports.llm.name, "anthropic");
+  const noHost = problemsOf(compose({ env: { ...env, LLM_MODEL: "m", LLM_API_KEY: "k" }, profiles: { ...set, prod: { ...prod, allowedHosts: ["api.paystack.co"] } } }));
+  assert.match(noHost.join(), /llm adapter "anthropic" reaches api\.anthropic\.com, which profile prod does not allow/);
+});
+
+test("llm: the missing-setting problems never contain the key", () => {
+  const prod = { ...profiles.prod, adapters: { ...profiles.prod.adapters, llm: "gemini" }, allowedHosts: ["api.paystack.co", "generativelanguage.googleapis.com"] };
+  const env = { APP_ENV: "prod", DATABASE_PATH: join(tmp, "llm-gem.db"), STORAGE_PATH: join(tmp, "llm-gem-files"), PAYSTACK_SECRET_KEY: "k", LLM_API_KEY: "AIza-secret", LLM_MODEL: "bad model/name" };
+  const problems = problemsOf(compose({ env, profiles: { ...set, prod } })).join();
+  assert.match(problems, /could not build the adapters/);
+  assert.doesNotMatch(problems, /AIza-secret/);
+});

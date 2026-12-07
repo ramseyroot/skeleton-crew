@@ -1,0 +1,1 @@
+{"id":"msg_02","type":"message","role":"assistant","model":"claude-haiku-test","content":[{"type":"text","text":"I will look that up."},{"type":"tool_use","id":"toolu_01","name":"look_up","input":{"q":"rice"}},{"type":"tool_use","id":"toolu_02","name":"delete_all","input":{}}],"stop_reason":"tool_use","usage":{"input_tokens":30,"output_tokens":20}}

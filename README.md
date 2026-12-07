@@ -46,7 +46,7 @@ pnpm storybook        # component stories, http://localhost:6006
 | Folder | Contents |
 |---|---|
 | `src/lib/` | `Result`, `defineStep`, `defineStrip`, the cache envelope |
-| `src/ports/`, `src/adapters/` | Eleven ports (the original eight, plus Auth, Payments and RateLimiter) and their adapters, with contract tests |
+| `src/ports/`, `src/adapters/` | Twelve ports (the original eight, plus Auth, Payments, RateLimiter and Llm) and their adapters, with contract tests |
 | `src/config/` | Profiles, the adapter registry, startup checks |
 | `src/features/` | One folder per feature: `profile` (the example), `accounts`, `api-keys`, `billing`, `usage` |
 | `src/shared/` | Steps and UI used by more than one feature |

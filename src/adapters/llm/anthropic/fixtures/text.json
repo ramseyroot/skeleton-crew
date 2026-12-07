@@ -1,0 +1,1 @@
+{"id":"msg_01","type":"message","role":"assistant","model":"claude-haiku-test","content":[{"type":"text","text":"Hello from the model."}],"stop_reason":"end_turn","usage":{"input_tokens":12,"output_tokens":7}}

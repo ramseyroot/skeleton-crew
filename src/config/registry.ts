@@ -13,6 +13,10 @@ import { createLocalAuth } from "../adapters/auth/local/index.ts";
 import { createMemoryAuth } from "../adapters/auth/memory/index.ts";
 import { createDatabaseLimiter } from "../adapters/limiter/database/index.ts";
 import { createMemoryLimiter } from "../adapters/limiter/memory/index.ts";
+import { createAnthropicLlm } from "../adapters/llm/anthropic/index.ts";
+import { createCannedLlm } from "../adapters/llm/canned/index.ts";
+import { createGeminiLlm } from "../adapters/llm/gemini/index.ts";
+import { createOpenAiLlm } from "../adapters/llm/openai/index.ts";
 import { createFakePayments } from "../adapters/payments/fake/index.ts";
 import { createNonePayments } from "../adapters/payments/none/index.ts";
 import { createPaystackPayments } from "../adapters/payments/paystack/index.ts";
@@ -35,6 +39,7 @@ import type { Database } from "../ports/database.ts";
 import type { IdGenerator } from "../ports/ids.ts";
 import type { RateLimiter } from "../ports/limiter.ts";
 import type { Logger } from "../ports/logger.ts";
+import type { Llm } from "../ports/llm.ts";
 import type { Payments } from "../ports/payments.ts";
 import type { Metrics } from "../ports/metrics.ts";
 import type { ErrorReporter } from "../ports/reporter.ts";
@@ -49,6 +54,9 @@ export type Settings = {
   storagePath: string;
   /** From PAYSTACK_SECRET_KEY. Empty when not set. Only the paystack adapter reads it. */
   paystackSecret: string;
+  /** From LLM_MODEL and LLM_API_KEY. Empty when not set. Only the real llm adapters read them. */
+  llmModel: string;
+  llmKey: string;
 };
 
 export type Entry<T, Deps> = {
@@ -69,7 +77,17 @@ export type Registry = {
   auth: Record<string, Entry<Auth, { database: Database; clock: Clock; ids: IdGenerator }>>;
   limiter: Record<string, Entry<RateLimiter, { database: Database; clock: Clock }>>;
   payments: Record<string, Entry<Payments, { clock: Clock; ids: IdGenerator }>>;
+  llm: Record<string, Entry<Llm, { logger: Logger }>>;
 };
+
+/** The real llm adapters check their key and model at creation. compose() reports a throw here as a startup problem. */
+function unwrapLlm(created: { ok: true; value: Llm } | { ok: false; error: { message: string } }): Llm {
+  if (!created.ok) throw new Error(created.error.message);
+  return created.value;
+}
+
+/** What `canned` answers in local and dev when an app has given no rules: one fixed line for any prompt. */
+const DEFAULT_CANNED_RULES = [{ match: /[\s\S]*/, text: "This is a canned reply." }] as const;
 
 const OFFLINE: readonly string[] = [];
 
@@ -132,5 +150,11 @@ export const registry: Registry = {
     fake: { hosts: OFFLINE, create: (_s, d) => createFakePayments({ clock: d.clock, ids: d.ids }) },
     paystack: { hosts: ["api.paystack.co"], create: (s, d) => createPaystackPayments({ secretKey: s.paystackSecret, ids: d.ids }) },
     none: { hosts: OFFLINE, create: () => createNonePayments() },
+  },
+  llm: {
+    canned: { hosts: OFFLINE, create: () => createCannedLlm(DEFAULT_CANNED_RULES) },
+    anthropic: { hosts: ["api.anthropic.com"], create: (s, d) => unwrapLlm(createAnthropicLlm({ apiKey: s.llmKey, model: s.llmModel, logger: d.logger })) },
+    openai: { hosts: ["api.openai.com"], create: (s, d) => unwrapLlm(createOpenAiLlm({ apiKey: s.llmKey, model: s.llmModel, logger: d.logger })) },
+    gemini: { hosts: ["generativelanguage.googleapis.com"], create: (s, d) => unwrapLlm(createGeminiLlm({ apiKey: s.llmKey, model: s.llmModel, logger: d.logger })) },
   },
 };

@@ -1,0 +1,1 @@
+{ "features": [ { "name": "a", "summary": "A.", "ports": ["database"], "requires": [] }, { "name": "c", "summary": "Not installed.", "ports": [], "requires": ["a"] } ] }

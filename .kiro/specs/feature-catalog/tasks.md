@@ -15,7 +15,7 @@ All tasks run one at a time, in order, by the main agent. Tasks 1 to 3 run only 
   - Mode: sequential
   - Writes: scripts/conformance/feature.ts, scripts/conformance/test/feature.test.ts
   - Notes: states, layout, order, needs warning, bad-catalog fallback, `show` on an available feature, prune then list. The existing disable, enable and prune tests must still pass. Test: `node --test scripts/conformance/test/feature.test.ts`. Requirements 2.1 to 2.7 and 3.1 to 3.3.
-- [ ] 3. Add rule R46 feature-catalog-matches
+- [x] 3. Add rule R46 feature-catalog-matches
   - Mode: sequential
   - Writes: scripts/conformance/rules/R46-feature-catalog-matches.ts, scripts/conformance/rules/index.ts, scripts/conformance/test/rules.test.ts, scripts/conformance/test/fixtures/R46/**
   - Notes: protected files. This task starts only after the user unlocks them. Stop and ask before starting. Test: `node --test scripts/conformance/test/rules.test.ts`. Requirements 4.1 to 4.7.

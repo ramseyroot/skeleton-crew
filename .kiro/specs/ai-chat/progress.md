@@ -32,3 +32,5 @@ Append-only. Format and resume procedure: `docs/change-process.md`, section 7.
 | 2026-12-07 23:25 | 10 | done | this | steps/db/chat.list.ts, strips/chat.list.strip.ts and their tests. The cursor names the last conversation (update time and id), not an offset | Task 11: strip chat.history |
 | 2026-12-07 23:30 | 11 | started | | | Strip chat.history |
 | 2026-12-07 23:50 | 11 | done | this | steps/db/chat.history.ts, strips/chat.history.strip.ts and their tests. Also testing.ts gained seedConversation. The cursor is the position of the last item (a summary sits just after the last message it covers) | Task 12: strip chat.delete |
+| 2026-12-07 23:55 | 12 | started | | | Strip chat.delete |
+| 2026-12-08 00:10 | 12 | done | this | steps/db/chat.delete.ts, strips/chat.delete.strip.ts and their tests | Task 13: strip chat.send |

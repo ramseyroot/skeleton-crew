@@ -51,7 +51,7 @@ All tasks run one at a time, in order, by the main agent. Every file is new exce
   - Mode: sequential
   - Writes: src/features/ai-chat/steps/db/chat.history.ts, src/features/ai-chat/steps/db/chat.history.test.ts, src/features/ai-chat/strips/chat.history.strip.ts, src/features/ai-chat/strips/chat.history.strip.test.ts
   - Notes: owner check with `not_found`, summaries hidden unless asked. Test on `memory` and `sqlite`. Requirements 3.3, 3.4, 11.14.
-- [ ] 12. Add the strip chat.delete
+- [x] 12. Add the strip chat.delete
   - Mode: sequential
   - Writes: src/features/ai-chat/steps/db/chat.delete.ts, src/features/ai-chat/steps/db/chat.delete.test.ts, src/features/ai-chat/strips/chat.delete.strip.ts, src/features/ai-chat/strips/chat.delete.strip.test.ts
   - Notes: one atomic batch for every row and the conversation, a failed write removes nothing. Test on `memory` and `sqlite`. Requirement 7.

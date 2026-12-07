@@ -7,6 +7,12 @@
       "requires": []
     },
     {
+      "name": "ai-chat",
+      "summary": "Stored chats with the model, memory choices, an input limit and tool calls handed to the app.",
+      "ports": ["database", "llm"],
+      "requires": ["accounts"]
+    },
+    {
       "name": "api-keys",
       "summary": "Create, list, rotate, revoke and verify API keys.",
       "ports": ["database", "ids"],

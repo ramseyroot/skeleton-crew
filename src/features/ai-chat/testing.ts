@@ -8,6 +8,8 @@ import { makeTestPorts as makeGenericTestPorts } from "../../test-utils/ports.ts
 import type { DatabaseKind } from "../../test-utils/ports.ts";
 import type { ChatMessage as Message } from "./domain.ts";
 import type { Ports } from "../../lib/step.ts";
+import { createCannedLlm } from "../../adapters/llm/canned/index.ts";
+import type { CannedRule } from "../../adapters/llm/canned/index.ts";
 import { collections } from "./domain.ts";
 import { dayKeyOf, resolveSettings, slotOf, summarySlotOf } from "./pure.ts";
 import type { ChatSettings, StoredRow } from "./domain.ts";
@@ -70,6 +72,21 @@ export async function seedConversation(
     const r = await ports.database.write("chat_messages").create({ id: `${conversationId}-row-${n}`, conversationId, accountId, dayKey, ...row });
     if (!r.ok) throw new Error(`row not seeded: ${r.error.kind}`);
   }
+}
+
+/**
+ * An Llm that answers its calls in order: the first call gets the first rule, the second the second, and the last rule
+ * repeats. The canned adapter does not read tool results, so a test that goes through several rounds needs this.
+ */
+export function scriptedLlm(script: readonly CannedRule[]): Llm {
+  let calls = 0;
+  const answer = (input: LlmInput) => {
+    const rule = script[Math.min(calls, script.length - 1)];
+    calls += 1;
+    return createCannedLlm([{ match: /[\s\S]*/, ...rule }]).complete(input);
+  };
+  const base = createCannedLlm([{ match: /[\s\S]*/, text: "unused" }]);
+  return { ...base, name: "canned", complete: answer };
 }
 
 /** Wraps an Llm and records every `complete` input, so a test can count calls and read what was sent. */

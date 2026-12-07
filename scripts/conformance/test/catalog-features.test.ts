@@ -16,7 +16,7 @@ const base = (): Record<string, string> => ({
 test("the repository catalog is valid and matches the folders", () => {
   const r = readCatalog(repoRoot);
   assert.ok("entries" in r, JSON.stringify(r));
-  assert.deepEqual(r.entries.map((e) => e.name).sort(), ["accounts", "api-keys", "billing", "profile", "usage"]);
+  assert.deepEqual(r.entries.map((e) => e.name).sort(), ["accounts", "ai-chat", "api-keys", "billing", "profile", "usage"]);
   assert.deepEqual(catalogProblems(repoRoot, loadConfig(repoRoot)), []);
 });
 

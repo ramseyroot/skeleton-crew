@@ -11,7 +11,7 @@ All tasks run one at a time, in order, by the main agent. Each task runs only it
   - Mode: sequential
   - Writes: src/ports/llm.ts, src/ports/llm.test.ts
   - Notes: part, message, tool result and image types; the input schema with `prompt`, `parts` or `messages`, the limits and message order; `accepts`, `produces`, `generateImage`; `ToolCall` gets an `id`; `assistantMessage` and `toolResult`. If the input schema cannot keep a `prompt` call valid, stop and tell the user before task 2. Test: `node --test src/ports/llm.test.ts`. Requirements 1, 2, 3.1, 8, 9.1, 9.2, 9.4, 9.6, 10.1, 10.3.
-- [ ] 2. Extend the shared code
+- [x] 2. Extend the shared code
   - Mode: sequential
   - Writes: src/adapters/llm/shared.ts, src/adapters/llm/shared.test.ts
   - Notes: `normalizeInput`, `inputError`, `checkAccepts`, `toBase64`, `mediaStats`, `ensureCallIds`, log fields for media and images, `keepOfferedCalls` keeps the id. Test: `node --test src/adapters/llm/shared.test.ts`. Requirements 2.4, 2.5, 3.2, 4.6, 6.

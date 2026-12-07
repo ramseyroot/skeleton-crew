@@ -12,3 +12,5 @@ Append-only. Format and resume procedure: `docs/change-process.md`, section 7.
 | 2026-12-07 15:40 | plan | done | 07e7b85 | change-plan.md set to active | Start task 1 |
 | 2026-12-07 15:41 | 1 | started | | | Extend the port |
 | 2026-12-07 15:55 | 1 | done | this | src/ports/llm.ts, src/ports/llm.test.ts | Task 2: shared code. tsc is red until the adapters are updated |
+| 2026-12-07 15:56 | 2 | started | | | Extend the shared code |
+| 2026-12-07 16:20 | 2 | done | this | src/adapters/llm/shared.ts, shared.test.ts. Also a small touch-up of src/ports/llm.ts: the image count check is a custom issue so its message is kept | Task 3: abilities wrapper |

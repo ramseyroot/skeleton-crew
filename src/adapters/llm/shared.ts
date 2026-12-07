@@ -5,7 +5,7 @@ import { z } from "zod";
 import { portError } from "../../lib/port-error.ts";
 import { err, ok } from "../../lib/result.ts";
 import type { Result } from "../../lib/result.ts";
-import type { LlmUsage, Tool, ToolCall } from "../../ports/llm.ts";
+import type { LlmInputSchema, LlmUsage, Message, PartKind, Tool } from "../../ports/llm.ts";
 import type { Logger } from "../../ports/logger.ts";
 
 type Json = Record<string, unknown>;
@@ -44,7 +44,7 @@ export function parseJsonReply<T>(adapter: string, text: string, schema: z.ZodTy
 }
 
 /** Keeps the calls for names that were offered. The rest are dropped and counted. */
-export function keepOfferedCalls(calls: readonly ToolCall[], tools: readonly Tool[] | undefined): { calls: ToolCall[]; dropped: number } {
+export function keepOfferedCalls<T extends { name: string }>(calls: readonly T[], tools: readonly Tool[] | undefined): { calls: T[]; dropped: number } {
   const offered = new Set((tools ?? []).map((t) => t.name));
   const kept = calls.filter((c) => offered.has(c.name));
   return { calls: kept, dropped: calls.length - kept.length };
@@ -57,14 +57,14 @@ export const usageOf = (inputTokens: unknown, outputTokens: unknown, droppedTool
 });
 
 /** The one log entry per call: adapter, model, token counts, duration and result. Takes no prompt, no reply, no tool input. */
-export function logCall(logger: Logger | undefined, adapter: string, model: string, usage: LlmUsage | null, ms: number, result: string): void {
+export function logCall(logger: Logger | undefined, adapter: string, model: string, usage: LlmUsage | null, ms: number, result: string, extra?: Record<string, number>): void {
   logger?.log({
     stripId: "",
     step: `adapter:llm/${adapter}`,
     class: "api",
     phase: "debug",
     source: "api",
-    data: { adapter, model, inputTokens: usage?.inputTokens ?? 0, outputTokens: usage?.outputTokens ?? 0, ms: Math.round(ms), result },
+    data: { adapter, model, inputTokens: usage?.inputTokens ?? 0, outputTokens: usage?.outputTokens ?? 0, ms: Math.round(ms), result, ...extra },
   });
 }
 
@@ -104,4 +104,83 @@ export function toJsonSchema(schema: z.ZodType, dialect: JsonSchemaDialect = "st
   const json = asJson(z.toJSONSchema(schema));
   delete json.$schema;
   return dialect === "gemini" ? asJson(forGemini(json)) : json;
+}
+
+// ---- input forms, media and chat (llm-media design, "Shared code") ----
+
+export type NormalizedInput = { system?: string; messages: Message[]; maxOutputTokens: number; timeoutMs: number; tools?: Tool[] };
+
+/** The checked input as one message list. A `prompt` becomes one user message, and `parts` become one user message. */
+export function normalizeInput(data: z.output<typeof LlmInputSchema>): NormalizedInput {
+  const messages: Message[] =
+    data.prompt !== undefined
+      ? [{ role: "user", parts: [{ kind: "text", text: data.prompt }] }]
+      : data.parts !== undefined
+        ? [{ role: "user", parts: data.parts as Extract<Message, { role: "user" }>["parts"] }]
+        : ((data.messages ?? []) as Message[]);
+  return { ...(data.system !== undefined ? { system: data.system } : {}), messages, maxOutputTokens: data.maxOutputTokens, timeoutMs: data.timeoutMs, ...(data.tools ? { tools: data.tools } : {}) };
+}
+
+/** The `validation` error for an input that failed the schema. Only our own fixed texts are kept, never an input value. */
+export function inputError(adapter: string, error: z.ZodError) {
+  const fixed = [...new Set(error.issues.filter((i) => i.code === "custom").map((i) => i.message))];
+  return portError("validation", `llm/${adapter}`, fixed.length > 0 ? `the input is not valid: ${fixed.join("; ")}` : "the input is not valid");
+}
+
+/** A `validation` error when a message holds a part kind the adapter cannot send, otherwise null. */
+export function checkAccepts(adapter: string, accepts: readonly PartKind[], messages: readonly Message[]) {
+  for (const m of messages) {
+    if (m.role !== "user") continue;
+    for (const p of m.parts) if (!accepts.includes(p.kind)) return portError("validation", `llm/${adapter}`, `this adapter does not accept ${p.kind} parts`);
+  }
+  return null;
+}
+
+/** Base64 of bytes, in chunks, with `btoa`: it works on Cloudflare Workers and on Node. */
+export function toBase64(data: Uint8Array): string {
+  let out = "";
+  for (let i = 0; i < data.length; i += 0x8000) out += String.fromCharCode(...data.subarray(i, i + 0x8000));
+  return btoa(out);
+}
+
+/** The number of media parts and their total bytes, for the log entry. */
+export function mediaStats(messages: readonly Message[]): { parts: number; bytes: number } {
+  let parts = 0;
+  let bytes = 0;
+  for (const m of messages) {
+    if (m.role !== "user") continue;
+    for (const p of m.parts) {
+      if (p.kind === "text") continue;
+      parts += 1;
+      bytes += p.data.length;
+    }
+  }
+  return { parts, bytes };
+}
+
+/** The log fields for media, only when the call has media, so a call without media logs as before. */
+export function mediaLog(messages: readonly Message[]): Record<string, number> | undefined {
+  const s = mediaStats(messages);
+  return s.parts > 0 ? { parts: s.parts, mediaBytes: s.bytes } : undefined;
+}
+
+/** The text parts of the user and assistant messages joined by a line break. Used by the canned adapter to match rules. */
+export function textOf(messages: readonly Message[]): string {
+  const texts: string[] = [];
+  for (const m of messages) {
+    if (m.role === "tool") continue;
+    for (const p of m.parts) if (p.kind === "text") texts.push(p.text);
+  }
+  return texts.join("\n");
+}
+
+/** Gives `call_<n>` to a call with no id (Gemini sends none), and keeps every id in the reply unique. */
+export function ensureCallIds<T extends { id?: string }>(calls: readonly T[]): (T & { id: string })[] {
+  const seen = new Set<string>();
+  return calls.map((c, i) => {
+    let id = c.id && !seen.has(c.id) ? c.id : `call_${i + 1}`;
+    while (seen.has(id)) id = `${id}_`;
+    seen.add(id);
+    return { ...c, id };
+  });
 }

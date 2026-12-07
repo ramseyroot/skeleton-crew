@@ -245,7 +245,11 @@ export type LlmInput = {
 
 export const LlmImageInputSchema = z.object({
   prompt: z.string().min(1),
-  count: z.number().int().min(1, "count must be 1 to 4").max(MAX_IMAGES_OUT, "count must be 1 to 4").default(1),
+  count: z
+    .number()
+    .int()
+    .refine((n) => n >= 1 && n <= MAX_IMAGES_OUT, `count must be 1 to ${MAX_IMAGES_OUT}`)
+    .default(1),
   size: z.enum(IMAGE_SIZES).default("square"),
   timeoutMs: z.number().int().positive().default(DEFAULT_IMAGE_TIMEOUT_MS),
 });

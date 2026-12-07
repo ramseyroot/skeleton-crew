@@ -11,6 +11,27 @@ function writesStrip(entry: string, strip: string, folders: Config["folders"]): 
   return m !== null && covers(entry, `${folders.features}/${m[1]}/strips/${strip}.strip.ts`);
 }
 
+/** The one feature whose tasks write the strips of `strips`, or null when they are in no feature or in more than one. */
+function featureOfStrips(strips: readonly string[], tasks: readonly { writes: string[] | null }[], folders: Config["folders"]): string | null {
+  const re = new RegExp(`^${folders.features.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}/([^/*]+)/`);
+  const found = new Set<string>();
+  for (const strip of strips) {
+    for (const t of tasks) {
+      for (const w of t.writes ?? []) {
+        const m = re.exec(w);
+        if (m?.[1] && writesStrip(w, strip, folders)) found.add(m[1]);
+      }
+    }
+  }
+  return found.size === 1 ? ([...found][0] ?? null) : null;
+}
+
+/** Where a step shared by strips of one feature lives: `src/features/<feature>/steps/<class>/<rest>.ts`. */
+function featureStepFile(stepName: string, feature: string, folders: Config["folders"]): string {
+  const [cls, ...rest] = stepName.split(".");
+  return `${folders.features}/${feature}/steps/${cls}/${rest.join(".")}.ts`;
+}
+
 export const R38: Rule = {
   id: "R38",
   name: "plan-shared-new-once",
@@ -26,9 +47,11 @@ export const R38: Rule = {
       for (const s of p.steps) {
         if (s.action !== "new" || s.usedBy.length < 2) continue;
         const file = sharedStepFile(s.step, folders);
-        const makers = tasks.filter((t) => (t.writes ?? []).some((w) => covers(w, file)));
+        const home = featureOfStrips(s.usedBy, tasks, folders);
+        const files = home === null ? [file] : [file, featureStepFile(s.step, home, folders)];
+        const makers = tasks.filter((t) => (t.writes ?? []).some((w) => files.some((f) => covers(w, f))));
         const problems: string[] = [];
-        if (makers.length === 0) problems.push(`no task writes ${file}`);
+        if (makers.length === 0) problems.push(`no task writes ${files.join(" or ")}`);
         if (makers.length > 1) problems.push(`it is written by ${makers.length} tasks (${makers.map((t) => t.id).join(", ")}), not one`);
         const maker = makers[0];
         if (maker && makers.length === 1) {

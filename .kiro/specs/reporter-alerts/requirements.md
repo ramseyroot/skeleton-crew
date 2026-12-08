@@ -26,21 +26,21 @@ This spec adds two sending adapters, `telegram` and `webhook`, a way to report a
 
 ### Decisions
 
-Values marked `confirmed` were chosen by the user on 2026-12-08. Values marked `proposed` are defaults for the user to accept or change before the design is written.
+Values marked `confirmed` were chosen by the user on 2026-12-08. The defaults first marked `proposed` were approved by the user on 2026-12-08.
 
 | # | Decision | Value | Status |
 |---|---|---|---|
 | D1 | Where alerts go | Two new adapters: `telegram` (Bot API `sendMessage`) and `webhook` (POST JSON to any URL) | confirmed |
-| D2 | Using both at once | A profile may list several reporters. A report goes to each, and one failing does not stop the others | proposed |
-| D3 | Settings | `ALERT_TELEGRAM_TOKEN`, `ALERT_TELEGRAM_CHAT_ID`, `ALERT_WEBHOOK_URL`, optional `ALERT_WEBHOOK_SECRET` (sent as a header so the receiver can check it). Read from the environment only | proposed |
-| D4 | Missing settings | A profile that picks a sending adapter without its settings fails at startup, like any other bad setting | proposed |
-| D5 | Allowed hosts | `telegram` reaches `api.telegram.org`. The `webhook` host comes from `ALERT_WEBHOOK_URL`, and startup checks it against the profile's `allowedHosts` | proposed |
-| D6 | Reporting on purpose | A new `report(error, context, { force: true })`-style path, or a separate `alert()` operation, so app code can report an error that `shouldReport` would skip. The design picks one | proposed |
-| D7 | What an alert holds | App, env, strip, step, error kind, retryable, stripId, time, and the error message. The message is the point of the alert, so sending adapters keep it, unlike the `log` reporter in prod | proposed |
-| D8 | Secrets in alerts | Before sending, the message is passed through the logger's redaction for keys and tokens, and cut to 1,500 characters. A strip marked `sensitive` still sends no message text (as today) | proposed |
-| D9 | Flood control | The same strip, step and kind is sent at most once per 10 minutes per process. Later ones are counted and the count is added to the next alert | proposed |
-| D10 | Waiting before exit | A new `flush(timeoutMs)` on the port. `none`, `memory` and `log` return at once. Scripts call it before `process.exit` | proposed |
-| D11 | Send failures | A failed send is written to the logger once and never thrown, never retried more than once, never changes a step or strip result | proposed |
+| D2 | Using both at once | A profile may list several reporters. A report goes to each, and one failing does not stop the others | confirmed |
+| D3 | Settings | `ALERT_TELEGRAM_TOKEN`, `ALERT_TELEGRAM_CHAT_ID`, `ALERT_WEBHOOK_URL`, optional `ALERT_WEBHOOK_SECRET` (sent as a header so the receiver can check it). Read from the environment only | confirmed |
+| D4 | Missing settings | A profile that picks a sending adapter without its settings fails at startup, like any other bad setting | confirmed |
+| D5 | Allowed hosts | `telegram` reaches `api.telegram.org`. The `webhook` host comes from `ALERT_WEBHOOK_URL`, and startup checks it against the profile's `allowedHosts` | confirmed |
+| D6 | Reporting on purpose | A new `report(error, context, { force: true })`-style path, or a separate `alert()` operation, so app code can report an error that `shouldReport` would skip. The design picks one | confirmed |
+| D7 | What an alert holds | App, env, strip, step, error kind, retryable, stripId, time, and the error message. The message is the point of the alert, so sending adapters keep it, unlike the `log` reporter in prod | confirmed |
+| D8 | Secrets in alerts | Before sending, the message is passed through the logger's redaction for keys and tokens, and cut to 1,500 characters. A strip marked `sensitive` still sends no message text (as today) | confirmed |
+| D9 | Flood control | The same strip, step and kind is sent at most once per 10 minutes per process. Later ones are counted and the count is added to the next alert | confirmed |
+| D10 | Waiting before exit | A new `flush(timeoutMs)` on the port. `none`, `memory` and `log` return at once. Scripts call it before `process.exit` | confirmed |
+| D11 | Send failures | A failed send is written to the logger once and never thrown, never retried more than once, never changes a step or strip result | confirmed |
 | D12 | Gating | Unchanged: local and dev may only use `none` or `memory`, so development never alerts. Prod may not use `none` | confirmed (existing rule) |
 
 ---

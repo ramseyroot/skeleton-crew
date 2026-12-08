@@ -1,5 +1,5 @@
 ---
-status: active
+status: done
 created: 2026-12-08
 updated: 2026-12-08
 ---

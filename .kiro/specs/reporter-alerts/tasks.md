@@ -35,7 +35,7 @@ All tasks run one at a time, in order, by the main agent. Each task runs only it
   - Mode: sequential
   - Writes: docs/provider-ports.md, docs/environments.md, README.md, conformance.config.json
   - Notes: protected file, approved by the user on 2026-12-08: `prodSecretNames` gets `ALERT_TELEGRAM_TOKEN`, `ALERT_WEBHOOK_URL`, `ALERT_WEBHOOK_SECRET`. Docs as in design section 7. Requirement 5.5.
-- [ ] 8. Run the full check and finish
+- [x] 8. Run the full check and finish
   - Mode: sequential
   - Writes: .kiro/specs/reporter-alerts/progress.md
   - Notes: `pnpm check` (conformance, `tsc --noEmit`, all tests). Fix every item. Then set the change plan to `done` in its own commit after the user reviews.

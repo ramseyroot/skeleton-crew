@@ -24,3 +24,5 @@ Append-only. Format and resume procedure: `docs/change-process.md`, section 7.
 | 2026-12-08 10:24 | 6 | done | this | src/config/registry.ts (telegram, webhook entries; four settings; settingSecrets; reporter deps get the clock), profiles.ts (ALERT_ADAPTERS, alerts field, gating for local and dev, no duplicates), compose.ts (checks, fan-out), profiles.test.ts, compose.test.ts. Conformance passes | Task 7: docs and the protected config line |
 | 2026-12-08 10:24 | 7 | started | | | Docs (provider-ports, environments, README) and prodSecretNames, approved by the user |
 | 2026-12-08 10:25 | 7 | done | this | docs/provider-ports.md (new section 10, tables), docs/environments.md (gating), README.md (status), conformance.config.json (prodSecretNames, user approval 2026-12-08) | Task 8: full check |
+| 2026-12-08 10:25 | 8 | started | | | pnpm check |
+| 2026-12-08 10:26 | 8 | done | this | pnpm check passed (conformance, typecheck, tests 91 s, on Node 22 here; the repo asks for 24) | User review of the PR, then the plan goes to done. pharmadb scrape-alerts task 1 copies from this commit |

@@ -15,7 +15,7 @@ All tasks run one at a time, in order, by the main agent. Each task runs only it
   - Mode: sequential
   - Writes: src/adapters/reporter/alert.ts, src/adapters/reporter/alert.test.ts, src/adapters/reporter/fanout.ts, src/adapters/reporter/fanout.test.ts
   - Notes: `buildAlert`, `scrub`, `inputText`, flood control, `createSender` with in-flight tracking, one retry and `flush`. Table-driven scrub tests, including texts that must pass unchanged. Fan-out: one failing reporter does not stop the others. Test: `node --test src/adapters/reporter/alert.test.ts src/adapters/reporter/fanout.test.ts`. Requirements 4.1 to 4.5, design 4.
-- [ ] 3. Add the telegram adapter
+- [x] 3. Add the telegram adapter
   - Mode: sequential
   - Writes: src/adapters/reporter/telegram/index.ts, src/adapters/reporter/telegram/errors.ts, src/adapters/reporter/telegram/telegram.test.ts, src/adapters/reporter/telegram/fixtures/**
   - Notes: `sendMessage`, plain text, under 4,096 characters. Recorded answers 200, 400, 401, 429 with `retry_after`, 500, timeout. Token never in a log line. Test: `node --test src/adapters/reporter/telegram/telegram.test.ts`. Requirement 2.

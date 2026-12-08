@@ -1,6 +1,6 @@
 ---
 created: 2026-11-23
-updated: 2026-11-24
+updated: 2026-12-08
 ---
 
 # Environments and Data Separation (Draft v0.1)
@@ -124,7 +124,7 @@ The skeleton can only name adapters that exist, so `dev` and `prod` reuse the lo
 
 Startup refuses to run (and lists every problem at once) when: `APP_ENV` is missing or unknown, a profile fails its schema, `local` lists a non-local host, `dev` lists a production host, an adapter is not registered or reaches a host the profile does not allow, a file path is missing or shared with the local one, or, outside local, the clock is not the system clock or ids are not uuids. `prod` also refuses in-memory database or storage.
 
-**Gating.** `reporter` and `metrics` are `none` or `memory` in local and dev, and never `none` in prod, enforced by the profile schema (rule R23 catches a bad profile). **The `dev` flag** that `compose()` returns is `profile.env !== "prod"`. It is information for the app (the demo page footer shows it). It is not an input and chooses nothing: a test shows that `DEV`, `APP_DEV` and `NODE_ENV` do not change it.
+**Gating.** `reporter` and `metrics` are `none` or `memory` in local and dev, and never `none` in prod, enforced by the profile schema (rule R23 catches a bad profile). The `alerts` list (sending reporters: `telegram`, `webhook`, see `docs/provider-ports.md` section 10) must be empty in local and dev. The shipped `prod` has `alerts: []`; an app turns alerts on in its own prod profile, adds the adapter's host to `allowedHosts`, and sets its `ALERT_*` variables, or startup stops with the missing name. **The `dev` flag** that `compose()` returns is `profile.env !== "prod"`. It is information for the app (the demo page footer shows it). It is not an input and chooses nothing: a test shows that `DEV`, `APP_DEV` and `NODE_ENV` do not change it.
 
 ## 11. To verify before writing adapters
 

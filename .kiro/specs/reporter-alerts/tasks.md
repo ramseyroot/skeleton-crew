@@ -31,7 +31,7 @@ All tasks run one at a time, in order, by the main agent. Each task runs only it
   - Mode: sequential
   - Writes: src/config/registry.ts, src/config/profiles.ts, src/config/compose.ts, src/config/profiles.test.ts, src/config/compose.test.ts
   - Notes: the `alerts` field (default `[]`) and its gating; two registry entries with hosts; four settings; missing-setting and webhook-host checks; host loop over `alerts`; fan-out when `alerts` is not empty. Test: `node --test src/config/profiles.test.ts src/config/compose.test.ts`. Requirement 5.1 to 5.4.
-- [ ] 7. Update the docs and the protected config line
+- [x] 7. Update the docs and the protected config line
   - Mode: sequential
   - Writes: docs/provider-ports.md, docs/environments.md, README.md, conformance.config.json
   - Notes: protected file, approved by the user on 2026-12-08: `prodSecretNames` gets `ALERT_TELEGRAM_TOKEN`, `ALERT_WEBHOOK_URL`, `ALERT_WEBHOOK_SECRET`. Docs as in design section 7. Requirement 5.5.

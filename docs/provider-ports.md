@@ -1,6 +1,6 @@
 ---
 created: 2026-11-23
-updated: 2026-12-07
+updated: 2026-12-08
 ---
 
 # Provider Ports (Draft v0.1)
@@ -22,7 +22,7 @@ Hosting target for the web and API: Cloudflare Workers through the OpenNext adap
 | Port | Purpose | First real adapter | Test adapter | Later or optional |
 |---|---|---|---|---|
 | `Logger` | Structured log output with stripId | Console-JSON (Workers collects console output) | Memory (assertable), pretty dev printer | Hosted log service |
-| `Reporter` | Sends unexpected failures to error tracking (`reporter` in profiles) | `log` (through the Logger, so redaction applies) | `none` (drops), `memory` (assertable) | A hosted error-tracking service |
+| `Reporter` | Sends unexpected failures to error tracking (`reporter` in profiles) and alerts (`alerts` in profiles) | `log` (through the Logger, so redaction applies), plus `telegram` or `webhook` alerts | `none` (drops), `memory` (assertable) | A hosted error-tracking service |
 | `Metrics` | Counts and timings per strip and step | `log` (one Logger entry with the point in `data`) | `none` (drops), `memory` (assertable) | A hosted metrics service |
 | `Config` | Typed, validated settings and secrets | Worker bindings and env | Object literal | Secret manager |
 | `Clock` | Current time | System clock | Fixed or steppable clock | |
@@ -186,7 +186,7 @@ Each port below has two or more adapters and one contract suite run against all 
 | Database | memory, sqlite (`node:sqlite`) | PocketBase, Supabase (per app) |
 | Cache | memory, null | Workers KV |
 | ObjectStorage | memory, fs | R2 |
-| Reporter | none, memory, log | hosted error tracking |
+| Reporter | none, memory, log, telegram and webhook (alerts, section 10) | hosted error tracking |
 | Metrics | none, memory, log | hosted metrics |
 | Auth | local (scrypt and database sessions), memory | PocketBase auth, Supabase auth (per app) |
 | Payments | fake (offline, signs its own webhooks), paystack (fetch, tested on recorded shapes), none | Stripe |
@@ -198,3 +198,41 @@ Notes from building them:
 - Adapters build errors with `portError()` because they do not know the step. The step wrapper replaces the step and strip on those errors and keeps the cause.
 - `normalize: "lower"` on a database field stores the lowercased value. A field that must keep the user's casing and also be unique needs a second, normalized key field (the example `users` collection has `displayName` and `displayNameKey`).
 - A log entry's `data` field holds small structured facts (such as a metric point). Redaction keeps it in every environment, so it must never hold payloads or free text.
+
+## 10. Alerts (spec reporter-alerts)
+
+A profile's `alerts` list turns on sending reporters beside `adapters.reporter`. compose() joins them, so each report reaches all of them, and one that fails does not stop the others. `local` and `dev` must keep `alerts: []`.
+
+| Adapter | Settings | Host | What it sends |
+|---|---|---|---|
+| `telegram` | `ALERT_TELEGRAM_TOKEN`, `ALERT_TELEGRAM_CHAT_ID` | `api.telegram.org` | One plain-text `sendMessage` per alert |
+| `webhook` | `ALERT_WEBHOOK_URL` (https; http only on localhost), optional `ALERT_WEBHOOK_SECRET` | the URL's host, which must be in `allowedHosts` | The alert as JSON. With a secret, `x-alert-signature: sha256=<hex HMAC-SHA256 of the body>` |
+
+The webhook body (`version: 1`):
+
+```json
+{ "version": 1, "app": "pharmadb", "env": "prod", "strip": "products.store", "stripId": "…", "step": "db.product.save",
+  "kind": "rate_limited", "retryable": false, "message": "D1_ERROR: …", "details": { "job": "fill", "start": 300 },
+  "input": "{\"rows\":100}", "at": "2026-12-08T10:00:00.000Z", "suppressed": 0 }
+```
+
+To check a signature, compute the HMAC-SHA256 of the raw body with the secret and compare it, in constant time, with the header after `sha256=`.
+
+What every alert holds, and how it is kept safe:
+
+- The error's kind, step, message and retryable flag; the strip, its reference and the environment; `details` and `input` from the report's context. The strip runner passes the strip's input; app code can pass anything.
+- Secrets are scrubbed first: every secret value the settings hold (the alert settings, `PAYSTACK_SECRET_KEY`, `LLM_API_KEY`), then common shapes (bearer tokens, URL passwords, `key=`/`token=` values, Telegram tokens, long letter-and-digit runs). The message is cut to 1,500 characters, the input to 1,000, each detail to 200. A `sensitive` strip sends no message text and no input.
+- Flood control: the same strip, step and kind is sent at most once per 10 minutes per process; the next one carries the count of those skipped.
+- A send that fails is retried once (429, 5xx, network, timeout; after the service's wait, at most 5 s), then logged once without the URL or token. It never reaches a step or a strip.
+
+**Reporting on purpose.** The runner reports only what `shouldReport` allows. App code that wants an alert for anything else (for example a `rate_limited` that stopped a scheduled job) calls `ports.reporter.report(error, { strip, stripId, env, details, input })` itself.
+
+**Scripts must flush.** Sends are not awaited. A script, a scheduled job or a CLI awaits the reporter before it exits, or the last alert can be lost:
+
+```ts
+ports.reporter.report(error, { strip: "scrape.ghana-fda", stripId, env: ports.env, details: { job: "fill" } });
+await ports.reporter.flush(10_000);
+process.exit(1);
+```
+
+`inputText(input, secrets, max)` in `src/adapters/reporter/alert.ts` applies the same scrubbing with another cap, for printing a full input to a script's own log.

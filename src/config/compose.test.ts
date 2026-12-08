@@ -252,12 +252,16 @@ test("alerts: none by default, so the profile's reporter is used as it is", () =
   if (r.ok) assert.deepEqual(r.value.profile.alerts, []);
 });
 
-test("alerts: telegram needs its two settings and its host", () => {
+test("alerts: telegram needs its host; without its two settings it is left out with a warning", () => {
   const prod = { ...profiles.prod, alerts: ["telegram"], allowedHosts: ["api.paystack.co"] };
   const problems = problemsOf(compose({ env: alertEnv(), profiles: { ...set, prod } }));
-  assert.match(problems.join(), /ALERT_TELEGRAM_TOKEN must be set/);
-  assert.match(problems.join(), /ALERT_TELEGRAM_CHAT_ID must be set/);
-  assert.match(problems.join(), /alert adapter "telegram" reaches api\.telegram\.org, which profile prod does not allow/);
+  assert.deepEqual(problems, ['alert adapter "telegram" reaches api.telegram.org, which profile prod does not allow']);
+  const hostOk = { ...prod, allowedHosts: ["api.paystack.co", "api.telegram.org"] };
+  const unset = compose({ env: alertEnv(), profiles: { ...set, prod: hostOk } });
+  assert.equal(unset.ok, true, JSON.stringify(unset));
+  if (unset.ok) assert.deepEqual(unset.value.warnings, ["profile prod sends telegram alerts, but ALERT_TELEGRAM_TOKEN and ALERT_TELEGRAM_CHAT_ID are not set: telegram alerts are off for this run"]);
+  const half = compose({ env: alertEnv({ ALERT_TELEGRAM_CHAT_ID: "-100" }), profiles: { ...set, prod: hostOk } });
+  if (half.ok) assert.deepEqual(half.value.warnings, ["profile prod sends telegram alerts, but ALERT_TELEGRAM_TOKEN is not set: telegram alerts are off for this run"]);
   const allowed = { ...prod, allowedHosts: ["api.paystack.co", "api.telegram.org"] };
   const ok = compose({ env: alertEnv(TG), profiles: { ...set, prod: allowed } });
   assert.equal(ok.ok, true, JSON.stringify(ok));
@@ -266,7 +270,9 @@ test("alerts: telegram needs its two settings and its host", () => {
 test("alerts: webhook needs an https URL whose host the profile allows", () => {
   const prod = { ...profiles.prod, alerts: ["webhook"], allowedHosts: ["api.paystack.co", "hooks.example.com"] };
   const run = (url?: string) => problemsOf(compose({ env: alertEnv(url === undefined ? {} : { ALERT_WEBHOOK_URL: url }), profiles: { ...set, prod } })).join();
-  assert.match(run(), /ALERT_WEBHOOK_URL must be set/);
+  const unset = compose({ env: alertEnv(), profiles: { ...set, prod } });
+  assert.equal(unset.ok, true, JSON.stringify(unset));
+  if (unset.ok) assert.match(unset.value.warnings.join(), /ALERT_WEBHOOK_URL is not set: webhook alerts are off for this run/);
   assert.match(run("http://hooks.example.com/x"), /must use https/);
   assert.match(run("not a url"), /not a valid URL/);
   assert.match(run("https://elsewhere.example.org/x"), /alert adapter "webhook" reaches elsewhere\.example\.org, which profile prod does not allow/);
@@ -300,4 +306,31 @@ test("alerts: a report goes to the profile's reporter and to every alert adapter
   } finally {
     globalThis.fetch = realFetch;
   }
+});
+
+test("alerts: an adapter left out for missing settings sends nothing, and the others still send", async () => {
+  const sent: string[] = [];
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = (async (url: string) => {
+    sent.push(new URL(url).host);
+    return new Response(JSON.stringify({ ok: true }), { status: 200 });
+  }) as unknown as typeof fetch;
+  try {
+    const prod = { ...profiles.prod, alerts: ["telegram", "webhook"], allowedHosts: ["api.paystack.co", "api.telegram.org", "hooks.example.com"] };
+    const r = compose({ env: alertEnv({ ALERT_WEBHOOK_URL: "https://hooks.example.com/x" }), profiles: { ...set, prod } });
+    assert.equal(r.ok, true, JSON.stringify(r));
+    if (!r.ok) return;
+    assert.equal(r.value.warnings.length, 1);
+    const { makeError } = await import("../lib/result.ts");
+    r.value.ports.reporter.report(makeError("unexpected", "a.b.c", "s", "m"), { strip: "x.y", stripId: "s", env: "prod" });
+    await r.value.ports.reporter.flush(1000);
+    assert.deepEqual(sent, ["hooks.example.com"]);
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+});
+
+test("alerts: no warnings when nothing is left out", () => {
+  const r = compose({ env: alertEnv() });
+  if (r.ok) assert.deepEqual(r.value.warnings, []);
 });

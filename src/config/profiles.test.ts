@@ -141,3 +141,21 @@ test("llm abilities: an unknown ability and an unknown field are refused", () =>
   assert.equal(profileSchema.safeParse({ ...profiles.local, llm: { abilities: ["text", "teleport"] } }).success, false);
   assert.equal(profileSchema.safeParse({ ...profiles.local, llm: { abilities: ["text"], extra: 1 } }).success, false);
 });
+
+test("alerts: local and dev never alert, prod may, and each adapter is listed once", () => {
+  for (const name of ["local", "dev"] as const) {
+    const r = profileSchema.safeParse({ ...profiles[name], alerts: ["telegram"] });
+    assert.equal(r.success, false, name);
+    if (!r.success) assert.match(r.error.message, /must not send alerts/);
+  }
+  assert.equal(profileSchema.safeParse({ ...profiles.prod, alerts: ["telegram", "webhook"] }).success, true);
+  const twice = profileSchema.safeParse({ ...profiles.prod, alerts: ["telegram", "telegram"] });
+  assert.equal(twice.success, false);
+  assert.equal(profileSchema.safeParse({ ...profiles.prod, alerts: ["sentry"] }).success, false);
+});
+
+test("alerts: the shipped profiles send none, and a profile without the field gets []", () => {
+  for (const name of ["local", "dev", "prod"] as const) assert.deepEqual(parsed(name).alerts, []);
+  const { alerts: _alerts, ...without } = profiles.prod;
+  assert.deepEqual(profileSchema.parse(without).alerts, []);
+});

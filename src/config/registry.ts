@@ -9,6 +9,8 @@ import { createNoneMetrics } from "../adapters/metrics/none/index.ts";
 import { createLogReporter } from "../adapters/reporter/log/index.ts";
 import { createMemoryReporter } from "../adapters/reporter/memory/index.ts";
 import { createNoneReporter } from "../adapters/reporter/none/index.ts";
+import { TELEGRAM_HOST, createTelegramReporter } from "../adapters/reporter/telegram/index.ts";
+import { createWebhookReporter } from "../adapters/reporter/webhook/index.ts";
 import { createLocalAuth } from "../adapters/auth/local/index.ts";
 import { createMemoryAuth } from "../adapters/auth/memory/index.ts";
 import { createDatabaseLimiter } from "../adapters/limiter/database/index.ts";
@@ -62,7 +64,17 @@ export type Settings = {
   llmImageModel: string;
   /** The AI abilities the profile turns on. Every llm adapter is wrapped so a call that needs another is refused. */
   llmAbilities: readonly Ability[];
+  /** From ALERT_TELEGRAM_TOKEN, ALERT_TELEGRAM_CHAT_ID, ALERT_WEBHOOK_URL, ALERT_WEBHOOK_SECRET. Empty when not set. */
+  alertTelegramToken: string;
+  alertTelegramChatId: string;
+  alertWebhookUrl: string;
+  alertWebhookSecret: string;
 };
+
+/** Every secret value the settings hold. Sending reporters scrub them from alerts. */
+export function settingSecrets(s: Settings): string[] {
+  return [s.paystackSecret, s.llmKey, s.alertTelegramToken, s.alertWebhookUrl, s.alertWebhookSecret].filter((v) => v !== "");
+}
 
 export type Entry<T, Deps> = {
   /** Hosts this adapter talks to. Empty means it works offline. Each must be in the profile's allowedHosts. */
@@ -77,7 +89,7 @@ export type Registry = {
   database: Record<string, Entry<Database, { clock: Clock }>>;
   cache: Record<string, Entry<Cache, { clock: Clock; logger: Logger }>>;
   storage: Record<string, Entry<ObjectStorage, Record<never, never>>>;
-  reporter: Record<string, Entry<ErrorReporter, { logger: Logger }>>;
+  reporter: Record<string, Entry<ErrorReporter, { logger: Logger; clock: Clock }>>;
   metrics: Record<string, Entry<Metrics, { logger: Logger }>>;
   auth: Record<string, Entry<Auth, { database: Database; clock: Clock; ids: IdGenerator }>>;
   limiter: Record<string, Entry<RateLimiter, { database: Database; clock: Clock }>>;
@@ -137,6 +149,16 @@ export const registry: Registry = {
     none: { hosts: OFFLINE, create: () => createNoneReporter() },
     memory: { hosts: OFFLINE, create: () => createMemoryReporter() },
     log: { hosts: OFFLINE, create: (_s, d) => createLogReporter({ logger: d.logger }) },
+    // Listed in a profile's `alerts`, not in `adapters.reporter`. compose() checks their settings first.
+    telegram: {
+      hosts: [TELEGRAM_HOST],
+      create: (s, d) => createTelegramReporter({ token: s.alertTelegramToken, chatId: s.alertTelegramChatId, app: s.app, clock: d.clock, logger: d.logger, secrets: settingSecrets(s) }),
+    },
+    // Its host comes from ALERT_WEBHOOK_URL, so compose() checks it against allowedHosts itself.
+    webhook: {
+      hosts: OFFLINE,
+      create: (s, d) => createWebhookReporter({ url: s.alertWebhookUrl, secret: s.alertWebhookSecret, app: s.app, clock: d.clock, logger: d.logger, secrets: settingSecrets(s) }),
+    },
   },
   metrics: {
     none: { hosts: OFFLINE, create: () => createNoneMetrics() },

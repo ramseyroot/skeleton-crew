@@ -27,7 +27,7 @@ All tasks run one at a time, in order, by the main agent. Each task runs only it
   - Mode: sequential
   - Writes: src/adapters/reporter/contract.test.ts, src/adapters/reporter/none/none.test.ts, src/adapters/reporter/memory/memory.test.ts, src/adapters/reporter/log/log.test.ts, src/adapters/reporter/telegram/telegram.contract.test.ts, src/adapters/reporter/webhook/webhook.contract.test.ts
   - Notes: `flush` idle and after reports; `flush` within its timeout when a send hangs; every error kind accepted; `details` and `input` kept, scrubbed and capped. Existing adapter tests change only if the harness needs it. Test: `node --test src/adapters/reporter/**/*.test.ts`. Requirement 1.4.
-- [ ] 6. Wire alerts into the config
+- [x] 6. Wire alerts into the config
   - Mode: sequential
   - Writes: src/config/registry.ts, src/config/profiles.ts, src/config/compose.ts, src/config/profiles.test.ts, src/config/compose.test.ts
   - Notes: the `alerts` field (default `[]`) and its gating; two registry entries with hosts; four settings; missing-setting and webhook-host checks; host loop over `alerts`; fan-out when `alerts` is not empty. Test: `node --test src/config/profiles.test.ts src/config/compose.test.ts`. Requirement 5.1 to 5.4.

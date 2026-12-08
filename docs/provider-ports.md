@@ -225,6 +225,8 @@ What every alert holds, and how it is kept safe:
 - Flood control: the same strip, step and kind is sent at most once per 10 minutes per process; the next one carries the count of those skipped.
 - A send that fails is retried once (429, 5xx, network, timeout; after the service's wait, at most 5 s), then logged once without the URL or token. It never reaches a step or a strip.
 
+**Missing settings.** An adapter in `alerts` whose variables are not set is left out, and `compose()` returns a warning in `warnings` instead of stopping, so a forgotten secret does not stop a scheduled job. Print the warnings where someone will see them; in GitHub Actions: `for (const w of warnings) process.stderr.write(\`::warning::${w}\\n\`)`.
+
 **Reporting on purpose.** The runner reports only what `shouldReport` allows. App code that wants an alert for anything else (for example a `rate_limited` that stopped a scheduled job) calls `ports.reporter.report(error, { strip, stripId, env, details, input })` itself.
 
 **Scripts must flush.** Sends are not awaited. A script, a scheduled job or a CLI awaits the reporter before it exits, or the last alert can be lost:

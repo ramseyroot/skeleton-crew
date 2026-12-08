@@ -29,6 +29,11 @@ export type Composed = {
   /** True for local and dev, false for prod. Read-only information derived from the profile. It selects no adapter. */
   dev: boolean;
   ports: Ports;
+  /**
+   * Things that do not stop startup but should be seen: an alert adapter left out because its settings are missing.
+   * Scripts print them (as GitHub warnings in Actions).
+   */
+  warnings: string[];
 };
 export type ComposeResult = { ok: true; value: Composed } | { ok: false; problems: string[] };
 
@@ -92,14 +97,23 @@ export function compose(options: ComposeOptions): ComposeResult {
     const outside = entry.hosts.filter((h) => !profile.allowedHosts.includes(h));
     if (outside.length > 0) problems.push(`alert adapter "${name}" reaches ${outside.join(", ")}, which profile ${selected} does not allow`);
   }
-  if (profile.alerts.includes("telegram")) {
-    if (!options.env.ALERT_TELEGRAM_TOKEN) problems.push(`profile ${selected} sends telegram alerts, so ALERT_TELEGRAM_TOKEN must be set`);
-    if (!options.env.ALERT_TELEGRAM_CHAT_ID) problems.push(`profile ${selected} sends telegram alerts, so ALERT_TELEGRAM_CHAT_ID must be set`);
+  // A missing alert setting leaves that alert out with a warning, so a forgotten secret does not stop a scheduled job
+  // (changed 2026-12-08 at the user's request; a bad URL or a host the profile does not allow still stops startup).
+  const warnings: string[] = [];
+  const alerts = new Set(profile.alerts);
+  if (alerts.has("telegram")) {
+    const missing = ["ALERT_TELEGRAM_TOKEN", "ALERT_TELEGRAM_CHAT_ID"].filter((k) => !options.env[k]);
+    if (missing.length > 0) {
+      alerts.delete("telegram");
+      warnings.push(`profile ${selected} sends telegram alerts, but ${missing.join(" and ")} ${missing.length === 1 ? "is" : "are"} not set: telegram alerts are off for this run`);
+    }
   }
   if (profile.alerts.includes("webhook")) {
     const url = options.env.ALERT_WEBHOOK_URL;
-    if (!url) problems.push(`profile ${selected} sends webhook alerts, so ALERT_WEBHOOK_URL must be set`);
-    else {
+    if (!url) {
+      alerts.delete("webhook");
+      warnings.push(`profile ${selected} sends webhook alerts, but ALERT_WEBHOOK_URL is not set: webhook alerts are off for this run`);
+    } else {
       const checked = checkWebhookUrl(url);
       if (!checked.ok) problems.push(`profile ${selected}: ${checked.problem}`);
       else if (!profile.allowedHosts.includes(checked.host)) problems.push(`alert adapter "webhook" reaches ${checked.host}, which profile ${selected} does not allow`);
@@ -156,7 +170,7 @@ export function compose(options: ComposeOptions): ComposeResult {
     const storage = reg.storage[profile.adapters.storage]!.create(settings, {});
     const reporter = createFanoutReporter([
       reg.reporter[profile.adapters.reporter]!.create(settings, { logger, clock }),
-      ...profile.alerts.map((name) => reg.reporter[name]!.create(settings, { logger, clock })),
+      ...profile.alerts.filter((name) => alerts.has(name)).map((name) => reg.reporter[name]!.create(settings, { logger, clock })),
     ]);
     const metrics = reg.metrics[profile.adapters.metrics]!.create(settings, { logger });
     const auth = reg.auth[profile.adapters.auth]!.create(settings, { database, clock, ids });
@@ -174,7 +188,7 @@ export function compose(options: ComposeOptions): ComposeResult {
     }
     if (abilityProblems.length > 0) return { ok: false, problems: abilityProblems };
     const dev = profile.env !== "prod";
-    return { ok: true, value: { profile, app, dev, ports: { env: profile.env, database, cache, storage, clock, ids, logger, reporter, metrics, auth, payments, limiter, llm } } };
+    return { ok: true, value: { profile, app, dev, warnings, ports: { env: profile.env, database, cache, storage, clock, ids, logger, reporter, metrics, auth, payments, limiter, llm } } };
   } catch (thrown) {
     return { ok: false, problems: [`could not build the adapters for profile ${selected}: ${thrown instanceof Error ? thrown.message : String(thrown)}`] };
   }

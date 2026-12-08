@@ -1,0 +1,9 @@
+{
+  "ok": { "status": 200, "headers": {}, "body": "ok" },
+  "accepted": { "status": 202, "headers": {}, "body": "" },
+  "no-content": { "status": 204, "headers": {}, "body": null },
+  "bad-request": { "status": 400, "headers": {}, "body": "invalid payload" },
+  "forbidden": { "status": 403, "headers": {}, "body": "bad signature" },
+  "too-many": { "status": 429, "headers": { "retry-after": "2" }, "body": "slow down" },
+  "bad-gateway": { "status": 502, "headers": {}, "body": "<html>502</html>" }
+}

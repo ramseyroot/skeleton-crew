@@ -19,7 +19,7 @@ All tasks run one at a time, in order, by the main agent. Each task runs only it
   - Mode: sequential
   - Writes: src/adapters/reporter/telegram/index.ts, src/adapters/reporter/telegram/errors.ts, src/adapters/reporter/telegram/telegram.test.ts, src/adapters/reporter/telegram/fixtures/**
   - Notes: `sendMessage`, plain text, under 4,096 characters. Recorded answers 200, 400, 401, 429 with `retry_after`, 500, timeout. Token never in a log line. Test: `node --test src/adapters/reporter/telegram/telegram.test.ts`. Requirement 2.
-- [ ] 4. Add the webhook adapter
+- [x] 4. Add the webhook adapter
   - Mode: sequential
   - Writes: src/adapters/reporter/webhook/index.ts, src/adapters/reporter/webhook/errors.ts, src/adapters/reporter/webhook/webhook.test.ts, src/adapters/reporter/webhook/fixtures/**
   - Notes: POST the `Alert` JSON; `x-alert-signature: sha256=<HMAC>` when the secret is set; `https` only, except localhost. Test: `node --test src/adapters/reporter/webhook/webhook.test.ts`. Requirement 3.

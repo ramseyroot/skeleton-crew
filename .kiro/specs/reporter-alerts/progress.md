@@ -16,3 +16,5 @@ Append-only. Format and resume procedure: `docs/change-process.md`, section 7.
 | 2026-12-08 10:20 | 2 | done | this | src/adapters/reporter/alert.ts, alert.test.ts, fanout.ts, fanout.test.ts. The long-run secret pattern skips hyphens and needs a digit, so UUIDs and file paths stay readable | Task 3: telegram adapter |
 | 2026-12-08 10:20 | 3 | started | | | Write the telegram adapter, fixtures and test |
 | 2026-12-08 10:20 | 3 | done | this | src/adapters/reporter/telegram/index.ts, errors.ts, telegram.test.ts, fixtures/** | Task 4: webhook adapter. R20 (adapter runs the contract) fails until task 5 adds the contract test files |
+| 2026-12-08 10:20 | 4 | started | | | Write the webhook adapter, fixtures and test |
+| 2026-12-08 10:21 | 4 | done | this | src/adapters/reporter/webhook/index.ts, errors.ts, webhook.test.ts, fixtures/answers.json. Exports checkWebhookUrl for the startup check in task 6 | Task 5: contract suite |

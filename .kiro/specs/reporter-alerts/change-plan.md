@@ -29,6 +29,7 @@ Existing files in the guarded folders (`src/features`, `src/shared`, `src/ports`
 | src/adapters/reporter/none/index.ts | 1 | `flush` that resolves at once |
 | src/adapters/reporter/memory/index.ts | 1 | `flush` that resolves at once; keeps `details` |
 | src/adapters/reporter/log/index.ts | 1 | `flush` that resolves at once; logs `details` |
+| src/lib/strip.ts | 1 | Pass the strip's input as `context.input` when reporting, none for a `sensitive` strip (D13) |
 | src/adapters/reporter/contract.test.ts | 5 | Tests for `flush`, every error kind and `details`; optional `fetch` stand-in in the harness |
 | src/adapters/reporter/none/none.test.ts | 5 | Only if the harness change needs it |
 | src/adapters/reporter/memory/memory.test.ts | 5 | Only if the harness change needs it |
@@ -39,7 +40,7 @@ Existing files outside the guarded folders:
 | File | Task | Reason |
 |---|---|---|
 | src/test-utils/ports.ts | 1 | Only if the memory reporter's new shape needs it |
-| tests/lib/strip.test.ts | 1 | The hand-built reporter at line 414 needs `flush` to typecheck |
+| tests/lib/strip.test.ts | 1 | The hand-built reporter at line 414 needs `flush` to typecheck; new cases for the input passed with reports |
 | src/config/registry.ts | 6 | `telegram` and `webhook` entries with their hosts; four alert settings in `Settings` |
 | src/config/profiles.ts | 6 | The `alerts` field, default `[]`; gating: `local` and `dev` must have `alerts: []` |
 | src/config/compose.ts | 6 | Read the four variables; missing-setting and webhook-host checks; host loop over `alerts`; fan-out |
@@ -67,4 +68,4 @@ Existing files outside the guarded folders:
 
 ## Affected strip tests
 
-None: no step or strip changes. The strip runner calls `report` exactly as before. `tests/lib/strip.test.ts` is touched only to typecheck.
+None: no step or strip changes. The strip runner now also passes the strip's input to `report`; that is tested in `tests/lib/strip.test.ts`, and no strip's own behaviour changes.

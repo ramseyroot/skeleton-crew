@@ -42,6 +42,7 @@ Values marked `confirmed` were chosen by the user on 2026-12-08. The defaults fi
 | D10 | Waiting before exit | A new `flush(timeoutMs)` on the port. `none`, `memory` and `log` return at once. Scripts call it before `process.exit` | confirmed |
 | D11 | Send failures | A failed send is written to the logger once and never thrown, never retried more than once, never changes a step or strip result | confirmed |
 | D12 | Gating | Unchanged: local and dev may only use `none` or `memory`, so development never alerts. Prod may not use `none` | confirmed (existing rule) |
+| D13 | Input in alerts | An alert also carries the input that led to the error: the strip's input for automatic reports, or what app code passes. Scrubbed like the message, then cut to 1,000 characters. A `sensitive` strip sends no input. Added 2026-12-08 at the user's request | confirmed |
 
 ---
 
@@ -90,6 +91,8 @@ Values marked `confirmed` were chosen by the user on 2026-12-08. The defaults fi
 2. THE message SHALL be redacted (D8) and cut to 1,500 characters before it is sent.
 3. Flood control (D9) SHALL apply per adapter instance.
 4. A send failure SHALL follow D11.
+5. AN alert SHALL carry the input that led to the error (D13), scrubbed and cut to 1,000 characters. A `sensitive` strip SHALL send no input.
+6. THE strip runner SHALL pass the strip's input with its automatic reports. App code reporting on purpose MAY pass an input.
 
 ### Requirement 5: Configuration and wiring
 

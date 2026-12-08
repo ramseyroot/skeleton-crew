@@ -31,6 +31,8 @@ export type ReportContext = {
   env: string;
   /** Extra facts for the alert: job, page, source. Short scalars only. Scrubbed like the message. */
   details?: Record<string, string | number | boolean>;
+  /** The input that led to the error (D13). Any value; the alert module turns it into scrubbed, capped text. */
+  input?: unknown;
 };
 
 export interface ErrorReporter {
@@ -41,6 +43,8 @@ export interface ErrorReporter {
 ```
 
 Both changes are additive. `shouldReport` is unchanged.
+
+**Input (D13).** `runStrip` (`src/lib/strip.ts`) passes the strip's input as `context.input` when it reports, and passes nothing for a `sensitive` strip (it already withholds the message there). `http.ts` passes nothing: its reports are about telemetry, not a request's body. App code passes whatever input it has.
 
 **Reporting on purpose (D6).** `shouldReport` is applied by the strip runner and `http.ts`, not by adapters: every adapter sends whatever `report` is given. So app code that wants to report an error `shouldReport` would skip (such as a `rate_limited` that stopped a job) calls `ports.reporter.report(error, context)` itself. No new operation is needed. The port comment and `docs/provider-ports.md` will say so, and the contract suite checks that every adapter accepts any kind.
 
@@ -96,6 +100,7 @@ export type Alert = {
   retryable: boolean;
   message: string;      // scrubbed and capped; "" when withheld (sensitive strip)
   details: Record<string, string | number | boolean>;
+  input: string;        // scrubbed, capped at 1,000 characters; "" when none or withheld
   at: string;           // ISO time from the clock port
   suppressed: number;   // repeats skipped by flood control since the last alert of this key
 };
@@ -111,7 +116,9 @@ The logger's `redact` drops the whole message in prod, which defeats the alert's
 2. Patterns: `Bearer <token>`, `Authorization: …`, URL userinfo (`https://user:pass@`), query values of `key`, `token`, `secret`, `password`, `sig`, `signature` (any case), `bot<digits>:<token>` (Telegram URLs), and runs of 32 or more base64/hex characters.
 3. Cut to 1,500 characters, ending with `…` when cut.
 
-The same scrubber runs over each `details` value (each cut to 200 characters). Table-driven tests cover each pattern and a set of plain error texts that must pass through unchanged (for example Cloudflare's daily-limit message).
+The same scrubber runs over each `details` value (each cut to 200 characters).
+
+The input is turned into text with `JSON.stringify` (strings kept as they are; values that cannot be stringified, such as cycles or bigints, give `"(input not shown)"`). Before stringifying, object keys whose name looks secret (`password`, `token`, `secret`, `key`, `authorization`, `cookie`, any case) have their value replaced with `[secret]`. The text is then scrubbed as above and cut to 1,000 characters. An exported `inputText(input, secrets, max)` lets apps use the same rules with a larger cap, for example to print the full input in a script's log. Table-driven tests cover each pattern and a set of plain error texts that must pass through unchanged (for example Cloudflare's daily-limit message).
 
 ### 4.3 Flood control (D9)
 
@@ -139,6 +146,7 @@ Key: `strip|step|kind`. Per adapter instance, a map from key to `{ lastSent, sup
   strip <strip> (<stripId>)
   <key>: <value>            one line per details entry
   <message>
+  input: <input>             only when there is one
   (+<n> similar suppressed)  only when suppressed > 0
   <at>
   ```
@@ -160,7 +168,8 @@ Added tests, run for all five adapters:
 1. `flush` resolves for an idle reporter, and after reports.
 2. `flush` resolves within its timeout even when a send never finishes (sending adapters get a `fetch` that hangs).
 3. `report` accepts every error kind, `rate_limited` included (on-purpose reporting).
-4. `details` reaches what the adapter keeps (`observed`), scrubbed.
+4. `details` and `input` reach what the adapter keeps (`observed`), scrubbed and capped.
+5. The strip runner passes the input for a normal strip and none for a `sensitive` strip (in `tests/lib/strip.test.ts`).
 
 `ReporterHarness` gains an optional `fetch` stand-in so the sending adapters can be observed offline.
 

@@ -11,7 +11,7 @@ All tasks run one at a time, in order, by the main agent. Each task runs only it
   - Mode: sequential
   - Writes: src/ports/reporter.ts, src/adapters/reporter/none/index.ts, src/adapters/reporter/memory/index.ts, src/adapters/reporter/log/index.ts, src/lib/strip.ts, tests/lib/strip.test.ts, src/test-utils/ports.ts, src/adapters/reporter/none/none.test.ts
   - Notes: `flush(timeoutMs)`, `details` and `input` on `ReportContext`; port comment on reporting on purpose. `none`, `memory`, `log` get a `flush` that resolves at once; `memory` keeps `details` and `input`. `runStrip` passes `input` unless the strip is `sensitive`. `src/test-utils/ports.ts` only if needed. Test: `node --test tests/lib/strip.test.ts src/adapters/reporter/*/*.test.ts`. Requirements 1.1, 1.2, 4.6.
-- [ ] 2. Add the shared alert module and the fan-out
+- [x] 2. Add the shared alert module and the fan-out
   - Mode: sequential
   - Writes: src/adapters/reporter/alert.ts, src/adapters/reporter/alert.test.ts, src/adapters/reporter/fanout.ts, src/adapters/reporter/fanout.test.ts
   - Notes: `buildAlert`, `scrub`, `inputText`, flood control, `createSender` with in-flight tracking, one retry and `flush`. Table-driven scrub tests, including texts that must pass unchanged. Fan-out: one failing reporter does not stop the others. Test: `node --test src/adapters/reporter/alert.test.ts src/adapters/reporter/fanout.test.ts`. Requirements 4.1 to 4.5, design 4.

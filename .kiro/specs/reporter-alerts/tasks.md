@@ -23,7 +23,7 @@ All tasks run one at a time, in order, by the main agent. Each task runs only it
   - Mode: sequential
   - Writes: src/adapters/reporter/webhook/index.ts, src/adapters/reporter/webhook/errors.ts, src/adapters/reporter/webhook/webhook.test.ts, src/adapters/reporter/webhook/fixtures/**
   - Notes: POST the `Alert` JSON; `x-alert-signature: sha256=<HMAC>` when the secret is set; `https` only, except localhost. Test: `node --test src/adapters/reporter/webhook/webhook.test.ts`. Requirement 3.
-- [ ] 5. Extend the contract suite and run it on all five adapters
+- [x] 5. Extend the contract suite and run it on all five adapters
   - Mode: sequential
   - Writes: src/adapters/reporter/contract.test.ts, src/adapters/reporter/none/none.test.ts, src/adapters/reporter/memory/memory.test.ts, src/adapters/reporter/log/log.test.ts, src/adapters/reporter/telegram/telegram.contract.test.ts, src/adapters/reporter/webhook/webhook.contract.test.ts
   - Notes: `flush` idle and after reports; `flush` within its timeout when a send hangs; every error kind accepted; `details` and `input` kept, scrubbed and capped. Existing adapter tests change only if the harness needs it. Test: `node --test src/adapters/reporter/**/*.test.ts`. Requirement 1.4.

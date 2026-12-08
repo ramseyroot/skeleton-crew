@@ -10,7 +10,7 @@ runReporterContract("reporter/memory", () => {
   return {
     reporter,
     observed: () =>
-      reporter.reports.map(({ error, context }) => ({ kind: error.kind, step: error.step, stripId: context.stripId, strip: context.strip, message: error.message })),
+      reporter.reports.map(({ error, context }) => ({ kind: error.kind, step: error.step, stripId: context.stripId, strip: context.strip, message: error.message, ...(context.details ? { details: context.details } : {}) })),
   };
 });
 

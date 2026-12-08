@@ -18,3 +18,5 @@ Append-only. Format and resume procedure: `docs/change-process.md`, section 7.
 | 2026-12-08 10:20 | 3 | done | this | src/adapters/reporter/telegram/index.ts, errors.ts, telegram.test.ts, fixtures/** | Task 4: webhook adapter. R20 (adapter runs the contract) fails until task 5 adds the contract test files |
 | 2026-12-08 10:20 | 4 | started | | | Write the webhook adapter, fixtures and test |
 | 2026-12-08 10:21 | 4 | done | this | src/adapters/reporter/webhook/index.ts, errors.ts, webhook.test.ts, fixtures/answers.json. Exports checkWebhookUrl for the startup check in task 6 | Task 5: contract suite |
+| 2026-12-08 10:21 | 5 | started | | | Extend the contract suite; contract test files for telegram and webhook |
+| 2026-12-08 10:23 | 5 | done | this | src/adapters/reporter/contract.test.ts, memory/memory.test.ts and log/log.test.ts (their observed now include details), telegram/telegram.contract.test.ts, webhook/webhook.contract.test.ts. none.test.ts was changed in task 1. Conformance fails only on the registry (telegram, webhook not imported) until task 6 | Task 6: wire alerts into the config |

@@ -17,6 +17,7 @@ export function createMemoryReporter(): MemoryReporter {
         // Telemetry never fails its caller.
       }
     },
+    flush: () => Promise.resolve(),
     clear() {
       reports.length = 0;
     },

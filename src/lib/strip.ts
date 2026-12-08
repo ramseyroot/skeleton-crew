@@ -287,7 +287,7 @@ export async function runStrip<I, O, N extends string>(
     try {
       if (!result.ok && shouldReport(result.error)) {
         const reported = strip.sensitive ? withholdText(result.error) : result.error;
-        ports.reporter.report(reported, { strip: strip.name, stripId, env: ports.env });
+        ports.reporter.report(reported, { strip: strip.name, stripId, env: ports.env, ...(strip.sensitive ? {} : { input }) });
       }
     } catch {
       // ignored

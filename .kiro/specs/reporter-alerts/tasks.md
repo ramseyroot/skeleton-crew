@@ -7,9 +7,9 @@ updated: 2026-12-08
 
 All tasks run one at a time, in order, by the main agent. Each task runs only its own test files plus `tsc --noEmit`. The full check runs once, in task 8. Each task ends with one commit named `task(reporter-alerts/<id>): <title>` and a row in `progress.md`.
 
-- [ ] 1. Change the port, the three existing adapters and the strip runner
+- [x] 1. Change the port, the three existing adapters and the strip runner
   - Mode: sequential
-  - Writes: src/ports/reporter.ts, src/adapters/reporter/none/index.ts, src/adapters/reporter/memory/index.ts, src/adapters/reporter/log/index.ts, src/lib/strip.ts, tests/lib/strip.test.ts, src/test-utils/ports.ts
+  - Writes: src/ports/reporter.ts, src/adapters/reporter/none/index.ts, src/adapters/reporter/memory/index.ts, src/adapters/reporter/log/index.ts, src/lib/strip.ts, tests/lib/strip.test.ts, src/test-utils/ports.ts, src/adapters/reporter/none/none.test.ts
   - Notes: `flush(timeoutMs)`, `details` and `input` on `ReportContext`; port comment on reporting on purpose. `none`, `memory`, `log` get a `flush` that resolves at once; `memory` keeps `details` and `input`. `runStrip` passes `input` unless the strip is `sensitive`. `src/test-utils/ports.ts` only if needed. Test: `node --test tests/lib/strip.test.ts src/adapters/reporter/*/*.test.ts`. Requirements 1.1, 1.2, 4.6.
 - [ ] 2. Add the shared alert module and the fan-out
   - Mode: sequential

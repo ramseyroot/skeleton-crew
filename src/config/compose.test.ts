@@ -234,3 +234,70 @@ test("llm: the missing-setting problems never contain the key", () => {
   assert.match(problems, /could not build the adapters/);
   assert.doesNotMatch(problems, /AIza-secret/);
 });
+
+// ---- alerts (spec reporter-alerts) -------------------------------------------------
+
+const alertEnv = (extra: Record<string, string> = {}) => ({
+  APP_ENV: "prod",
+  DATABASE_PATH: join(tmp, "alerts.db"),
+  STORAGE_PATH: join(tmp, "alerts-files"),
+  PAYSTACK_SECRET_KEY: "sk_test_x",
+  ...extra,
+});
+const TG = { ALERT_TELEGRAM_TOKEN: "123456789:AAHfakeFAKEfakeFAKEfakeFAKEfake_123", ALERT_TELEGRAM_CHAT_ID: "-100123" };
+
+test("alerts: none by default, so the profile's reporter is used as it is", () => {
+  const r = compose({ env: alertEnv() });
+  assert.equal(r.ok, true, JSON.stringify(r));
+  if (r.ok) assert.deepEqual(r.value.profile.alerts, []);
+});
+
+test("alerts: telegram needs its two settings and its host", () => {
+  const prod = { ...profiles.prod, alerts: ["telegram"], allowedHosts: ["api.paystack.co"] };
+  const problems = problemsOf(compose({ env: alertEnv(), profiles: { ...set, prod } }));
+  assert.match(problems.join(), /ALERT_TELEGRAM_TOKEN must be set/);
+  assert.match(problems.join(), /ALERT_TELEGRAM_CHAT_ID must be set/);
+  assert.match(problems.join(), /alert adapter "telegram" reaches api\.telegram\.org, which profile prod does not allow/);
+  const allowed = { ...prod, allowedHosts: ["api.paystack.co", "api.telegram.org"] };
+  const ok = compose({ env: alertEnv(TG), profiles: { ...set, prod: allowed } });
+  assert.equal(ok.ok, true, JSON.stringify(ok));
+});
+
+test("alerts: webhook needs an https URL whose host the profile allows", () => {
+  const prod = { ...profiles.prod, alerts: ["webhook"], allowedHosts: ["api.paystack.co", "hooks.example.com"] };
+  const run = (url?: string) => problemsOf(compose({ env: alertEnv(url === undefined ? {} : { ALERT_WEBHOOK_URL: url }), profiles: { ...set, prod } })).join();
+  assert.match(run(), /ALERT_WEBHOOK_URL must be set/);
+  assert.match(run("http://hooks.example.com/x"), /must use https/);
+  assert.match(run("not a url"), /not a valid URL/);
+  assert.match(run("https://elsewhere.example.org/x"), /alert adapter "webhook" reaches elsewhere\.example\.org, which profile prod does not allow/);
+  assert.equal(run("https://hooks.example.com/x"), "");
+});
+
+test("alerts: the problems never contain a token, URL path or secret", () => {
+  const prod = { ...profiles.prod, alerts: ["telegram", "webhook"], allowedHosts: ["api.paystack.co"] };
+  const text = problemsOf(compose({ env: alertEnv({ ...TG, ALERT_WEBHOOK_URL: "https://hooks.example.com/T0ken-path", ALERT_WEBHOOK_SECRET: "whsec_abcdefgh" }), profiles: { ...set, prod } })).join();
+  assert.equal(text.includes("AAHfake"), false);
+  assert.equal(text.includes("T0ken-path"), false);
+  assert.equal(text.includes("whsec_"), false);
+});
+
+test("alerts: a report goes to the profile's reporter and to every alert adapter", async () => {
+  const sent: string[] = [];
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = (async (url: string) => {
+    sent.push(new URL(url).host);
+    return new Response(JSON.stringify({ ok: true }), { status: 200 });
+  }) as unknown as typeof fetch;
+  try {
+    const prod = { ...profiles.prod, alerts: ["telegram", "webhook"], allowedHosts: ["api.paystack.co", "api.telegram.org", "hooks.example.com"] };
+    const r = compose({ env: alertEnv({ ...TG, ALERT_WEBHOOK_URL: "https://hooks.example.com/x" }), profiles: { ...set, prod } });
+    assert.equal(r.ok, true, JSON.stringify(r));
+    if (!r.ok) return;
+    const { makeError } = await import("../lib/result.ts");
+    r.value.ports.reporter.report(makeError("unexpected", "a.b.c", "s", "m"), { strip: "x.y", stripId: "s", env: "prod" });
+    await r.value.ports.reporter.flush(1000);
+    assert.deepEqual(sent.sort(), ["api.telegram.org", "hooks.example.com"]);
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+});

@@ -17,6 +17,9 @@ const ENVS = ["local", "dev", "prod"] as const;
 /** The AI abilities (src/ports/llm.ts). Written out here because this file imports only zod. A test checks they match. */
 export const LLM_ABILITIES = ["text", "json", "tools", "chat", "mediaIn", "mediaOut"] as const;
 
+/** The sending reporters a profile can list in `alerts`. */
+export const ALERT_ADAPTERS = ["telegram", "webhook"] as const;
+
 export const profileSchema = z
   .object({
     env: z.enum(ENVS),
@@ -51,6 +54,11 @@ export const profileSchema = z
      * more or carry more risk, so each is a choice. The registry refuses a call that uses an ability that is off.
      */
     llm: z.object({ abilities: z.array(z.enum(LLM_ABILITIES)).default(["text", "json"]) }).strict().default({ abilities: ["text", "json"] }),
+    /**
+     * Sending reporters, used beside `adapters.reporter` (spec reporter-alerts). Each needs its settings: telegram
+     * ALERT_TELEGRAM_TOKEN and ALERT_TELEGRAM_CHAT_ID, webhook ALERT_WEBHOOK_URL (and ALERT_WEBHOOK_SECRET to sign).
+     */
+    alerts: z.array(z.enum(ALERT_ADAPTERS)).default([]),
   })
   .strict()
   .superRefine((profile, ctx) => {
@@ -71,6 +79,13 @@ export const profileSchema = z
       if (profile.env !== "prod" && adapter === "log") {
         ctx.addIssue({ code: "custom", path: ["adapters", port], message: `${profile.env} must not send ${port} to tracking: use "none" or "memory"` });
       }
+    }
+    // Alerts: development never alerts anyone, and each sending adapter is listed once.
+    if ((profile.env === "local" || profile.env === "dev") && profile.alerts.length > 0) {
+      ctx.addIssue({ code: "custom", path: ["alerts"], message: `${profile.env} must not send alerts: use []` });
+    }
+    if (new Set(profile.alerts).size !== profile.alerts.length) {
+      ctx.addIssue({ code: "custom", path: ["alerts"], message: "each alert adapter may be listed once" });
     }
     // Platform parts: prod keeps no accounts or counters in memory and takes no fake payments. Outside prod there is no
     // live provider (Paystack uses one host for test and live, so dev may not share it with prod).
@@ -110,6 +125,7 @@ export const profiles = {
     paths: { database: ".data/local/app.db", storage: ".data/local/files" },
     logFormat: "pretty",
     llm: { abilities: ["text", "json"] },
+    alerts: [],
   },
   dev: {
     env: "dev",
@@ -118,6 +134,7 @@ export const profiles = {
     paths: {},
     logFormat: "json",
     llm: { abilities: ["text", "json"] },
+    alerts: [],
   },
   prod: {
     env: "prod",
@@ -126,6 +143,7 @@ export const profiles = {
     paths: {},
     logFormat: "json",
     llm: { abilities: ["text", "json"] },
+    alerts: [],
   },
 } as const satisfies Record<ProfileName, unknown>;
 

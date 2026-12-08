@@ -356,7 +356,7 @@ test("a strip that ends in an unexpected internal error is reported once, with i
   assert.equal(reporter.reports.length, 1);
   const [report] = reporter.reports;
   assert.equal(report?.error.kind, "unexpected");
-  assert.deepEqual(report?.context, { strip: "profile.t", stripId: "strip-1", env: "local" });
+  assert.deepEqual(report?.context, { strip: "profile.t", stripId: "strip-1", env: "local", input: { userId: "u1", name: "Ada" } });
 });
 
 test("upstream and network failures are reported too", async () => {
@@ -411,7 +411,7 @@ test("a reporter or metrics adapter that throws does not change the strip's resu
   const { ports } = await makePorts();
   const throwing = {
     ...ports,
-    reporter: { report: () => { throw new Error("tracker down"); } },
+    reporter: { report: () => { throw new Error("tracker down"); }, flush: () => Promise.resolve() },
     metrics: { increment: () => { throw new Error("down"); }, timing: () => { throw new Error("down"); } },
   };
   const strip = defineStrip({ ...base, invalidates: [], steps: [exploding("unexpected")], routing: { "*": "abort" } });
@@ -460,6 +460,22 @@ test("a strip with a sensitive step is sensitive, and nothing of its input or er
     assert.equal(reporter.reports.length, 1);
     assert.equal(reporter.reports[0]?.error.kind, "unexpected");
   }
+});
+
+test("a report carries the strip's input, so an alert can show what led to the error", async () => {
+  const { ports, reporter } = await makePorts();
+  const strip = defineStrip({ ...base, invalidates: [], steps: [exploding("unexpected")], routing: { "*": "abort" } });
+  await runStrip(strip, ports, { userId: "u1", name: "Ada" });
+  assert.equal(reporter.reports.length, 1);
+  assert.deepEqual(reporter.reports[0]?.context.input, { userId: "u1", name: "Ada" });
+});
+
+test("a sensitive strip's report carries no input", async () => {
+  const { ports, reporter } = await makePorts();
+  const strip = defineStrip({ ...base, sensitive: true, invalidates: [], steps: [exploding("unexpected")], routing: { "*": "abort" } });
+  await runStrip(strip, ports, { userId: "u1", name: "Ada" });
+  assert.equal(reporter.reports.length, 1);
+  assert.equal("input" in (reporter.reports[0]?.context ?? {}), false);
 });
 
 test("a strip without a sensitive step is not sensitive, and can be marked so", () => {

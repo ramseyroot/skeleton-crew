@@ -3,6 +3,8 @@
 // `compose()` never throws. It returns every problem it finds, so one startup shows all of them.
 // `composeOrThrow()` is for the app's entry point: it turns the problems into one readable error.
 
+import { createFanoutReporter } from "../adapters/reporter/fanout.ts";
+import { checkWebhookUrl } from "../adapters/reporter/webhook/index.ts";
 import type { Ports } from "../lib/step.ts";
 import { crossProfileProblems, profileSchema, profiles } from "./profiles.ts";
 import type { Profile } from "./profiles.ts";
@@ -80,6 +82,30 @@ export function compose(options: ComposeOptions): ComposeResult {
     }
   }
 
+  // Sending reporters: registered, their settings present, their hosts allowed (spec reporter-alerts).
+  for (const name of profile.alerts) {
+    const entry = reg.reporter[name];
+    if (entry === undefined) {
+      problems.push(`profile ${selected} lists alert adapter "${name}", which is not registered`);
+      continue;
+    }
+    const outside = entry.hosts.filter((h) => !profile.allowedHosts.includes(h));
+    if (outside.length > 0) problems.push(`alert adapter "${name}" reaches ${outside.join(", ")}, which profile ${selected} does not allow`);
+  }
+  if (profile.alerts.includes("telegram")) {
+    if (!options.env.ALERT_TELEGRAM_TOKEN) problems.push(`profile ${selected} sends telegram alerts, so ALERT_TELEGRAM_TOKEN must be set`);
+    if (!options.env.ALERT_TELEGRAM_CHAT_ID) problems.push(`profile ${selected} sends telegram alerts, so ALERT_TELEGRAM_CHAT_ID must be set`);
+  }
+  if (profile.alerts.includes("webhook")) {
+    const url = options.env.ALERT_WEBHOOK_URL;
+    if (!url) problems.push(`profile ${selected} sends webhook alerts, so ALERT_WEBHOOK_URL must be set`);
+    else {
+      const checked = checkWebhookUrl(url);
+      if (!checked.ok) problems.push(`profile ${selected}: ${checked.problem}`);
+      else if (!profile.allowedHosts.includes(checked.host)) problems.push(`alert adapter "webhook" reaches ${checked.host}, which profile ${selected} does not allow`);
+    }
+  }
+
   // File paths: the profile's own, otherwise the environment variables.
   const databasePath = profile.paths.database ?? options.env.DATABASE_PATH;
   const storagePath = profile.paths.storage ?? options.env.STORAGE_PATH;
@@ -116,6 +142,10 @@ export function compose(options: ComposeOptions): ComposeResult {
     llmKey: options.env.LLM_API_KEY ?? "",
     llmImageModel: options.env.LLM_IMAGE_MODEL ?? "",
     llmAbilities: profile.llm.abilities,
+    alertTelegramToken: options.env.ALERT_TELEGRAM_TOKEN ?? "",
+    alertTelegramChatId: options.env.ALERT_TELEGRAM_CHAT_ID ?? "",
+    alertWebhookUrl: options.env.ALERT_WEBHOOK_URL ?? "",
+    alertWebhookSecret: options.env.ALERT_WEBHOOK_SECRET ?? "",
   };
   try {
     const clock = reg.clock[profile.adapters.clock]!.create(settings, {});
@@ -124,7 +154,10 @@ export function compose(options: ComposeOptions): ComposeResult {
     const database = reg.database[profile.adapters.database]!.create(settings, { clock });
     const cache = reg.cache[profile.adapters.cache]!.create(settings, { clock, logger });
     const storage = reg.storage[profile.adapters.storage]!.create(settings, {});
-    const reporter = reg.reporter[profile.adapters.reporter]!.create(settings, { logger });
+    const reporter = createFanoutReporter([
+      reg.reporter[profile.adapters.reporter]!.create(settings, { logger, clock }),
+      ...profile.alerts.map((name) => reg.reporter[name]!.create(settings, { logger, clock })),
+    ]);
     const metrics = reg.metrics[profile.adapters.metrics]!.create(settings, { logger });
     const auth = reg.auth[profile.adapters.auth]!.create(settings, { database, clock, ids });
     const payments = reg.payments[profile.adapters.payments]!.create(settings, { clock, ids });

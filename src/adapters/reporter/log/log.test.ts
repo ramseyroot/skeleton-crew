@@ -20,6 +20,7 @@ runReporterContract(
           stripId: e.stripId,
           strip: String(e.data?.strip ?? ""),
           message: e.error?.message,
+          details: Object.fromEntries(Object.entries(e.data ?? {}).filter(([k]) => k !== "strip" && k !== "reported")),
         })),
     };
   },

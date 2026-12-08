@@ -11,7 +11,7 @@ reportedKindsCases();
 test("reporter/none: it keeps and sends nothing", () => {
   const reporter = createNoneReporter();
   reporter.report(makeError("unexpected", "a.b.c", "s", "m"), { strip: "x.y", stripId: "s", env: "local" });
-  assert.deepEqual(Object.keys(reporter), ["report"]);
+  assert.deepEqual(Object.keys(reporter), ["report", "flush"]);
 });
 
 test("reporter/none: unmapped failures are unexpected", () => {

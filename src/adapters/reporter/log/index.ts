@@ -18,11 +18,12 @@ export function createLogReporter(deps: { logger: Logger }): ErrorReporter {
           ok: false,
           error: { kind: error.kind, audience: error.audience, message: error.message },
           message: "error reported",
-          data: { strip: context.strip, reported: true },
+          data: { strip: context.strip, reported: true, ...(context.details ?? {}) },
         });
       } catch {
         // Telemetry never fails its caller.
       }
     },
+    flush: () => Promise.resolve(),
   };
 }
